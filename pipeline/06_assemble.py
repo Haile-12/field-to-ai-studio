@@ -12,7 +12,7 @@ VIDEO_DIR = OUTPUTS_DIR / "video"
 AUDIO_DIR = OUTPUTS_DIR / "audio"
 
 def generate_subtitles_srt(shots, srt_path):
-    """Generate timecoded SubRip (.srt) subtitle file from storyboard shots."""
+    """Generate timecoded SubRip (.srt) subtitle file with clean phrasing."""
     with open(srt_path, "w", encoding="utf-8") as f:
         for idx, shot in enumerate(shots, 1):
             start = shot["start_sec"]
@@ -26,13 +26,20 @@ def generate_subtitles_srt(shots, srt_path):
                 return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
                 
             sub_text = shot["narration"]["english_subtitle"]
+            # Format into max 2 balanced lines if long
+            if len(sub_text) > 48 and " " in sub_text:
+                mid = len(sub_text) // 2
+                split_idx = sub_text.rfind(" ", 0, mid + 12)
+                if split_idx != -1:
+                    sub_text = sub_text[:split_idx] + "\n" + sub_text[split_idx+1:]
+                    
             f.write(f"{idx}\n")
             f.write(f"{fmt_time(start)} --> {fmt_time(end)}\n")
             f.write(f"{sub_text}\n\n")
 
 def assemble_film():
-    """Stage 6: Assemble final film in both 9:16 and 16:9 with ducked score and subtitles."""
-    print("--- Stage 6: Master Video & Audio Assembly (FFmpeg & Loudnorm) ---")
+    """Stage 6: Assemble final film with clean cinema-style subtitles, natural ducking, and master mix."""
+    print("--- Stage 6: Master Video & Audio Assembly (Cinema Subtitles & Ducked Score) ---")
     start_time = time.time()
     ffmpeg_bin = get_ffmpeg_path()
     sb = load_storyboard()
@@ -62,17 +69,16 @@ def assemble_film():
     subprocess.run(cmd_cat_audio, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     print(f"  • Full narration stream compiled: {full_narration}")
 
-    # 3. Duck Music Under Narration with Sidechain Compression & Loudnorm
+    # 3. Duck Music Under Narration with Smooth Sidechain Compression & Broadcast Loudnorm
     score_file = AUDIO_DIR / "score_soundtrack.wav"
     mixed_audio = AUDIO_DIR / "master_audio_ducked.wav"
     
-    # Sidechain compression filter graph:
-    # [1:a] Narration feeds sidechain compressor on [0:a] Score.
-    # Music drops by ~12dB when speech is active, returns during pauses.
+    # Sidechain compression filter:
+    # Music drops by 10-12dB when narration is active, rises smoothly during pauses
     filter_complex_audio = (
-        "[0:a][1:a]sidechaincompress=threshold=0.03:ratio=6:attack=250:release=1200[ducked];"
-        "[ducked][1:a]amix=inputs=2:weights=1.0 1.2[mixed];"
-        "[mixed]loudnorm=I=-14:TP=-1.0:LRA=11[master]"
+        "[0:a][1:a]sidechaincompress=threshold=0.035:ratio=5.5:attack=200:release=1000[ducked];"
+        "[ducked][1:a]amix=inputs=2:weights=0.85 1.35[mixed];"
+        "[mixed]loudnorm=I=-14:TP=-1.0:LRA=10[master]"
     )
     cmd_mix_audio = [
         ffmpeg_bin, "-y",
@@ -107,12 +113,18 @@ def assemble_film():
         ]
         subprocess.run(cmd_cat_vid, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-        # Merge video + ducked audio + burned-in subtitles into final master MP4
         final_output = OUTPUTS_DIR / f"heritage_{aspect}.mp4"
         
-        # Subtitle styling: clean centered font, high contrast outline, safe margin
+        # Cinema-style Subtitles: Clean modern white font, soft subtle dark outline,
+        # NO UGLY BLACK BOX (BorderStyle=1), positioned at bottom of screen (MarginV=50)
         srt_escaped = str(srt_path.as_posix()).replace(":", r"\:")
-        sub_filter = f"subtitles='{srt_escaped}':force_style='FontSize=18,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BorderStyle=3,Outline=2,MarginV=120'"
+        margin_v = 55 if aspect == "9_16" else 38
+        font_size = 20 if aspect == "9_16" else 23
+        sub_filter = (
+            f"subtitles='{srt_escaped}':force_style="
+            f"'FontName=Arial,FontSize={font_size},PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
+            f"BorderStyle=1,Outline=1.6,Shadow=0.8,MarginV={margin_v},Alignment=2,Bold=1'"
+        )
         
         cmd_final = [
             ffmpeg_bin, "-y",
@@ -121,7 +133,7 @@ def assemble_film():
             "-vf", sub_filter,
             "-c:v", "libx264",
             "-preset", "fast",
-            "-crf", "20",
+            "-crf", "19",
             "-c:a", "aac",
             "-b:a", "192k",
             "-shortest",
@@ -129,14 +141,14 @@ def assemble_film():
         ]
         res = subprocess.run(cmd_final, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if res.returncode != 0:
-            print(f"Warning on subtitles filter, attempting clean fallback mux: {res.stderr.decode('utf-8', errors='ignore')[:300]}")
+            print(f"Warning on subtitle filter: {res.stderr.decode('utf-8', errors='ignore')[:300]}")
             cmd_fallback = [
                 ffmpeg_bin, "-y",
                 "-i", str(temp_video),
                 "-i", str(mixed_audio),
                 "-c:v", "libx264",
                 "-preset", "fast",
-                "-crf", "20",
+                "-crf", "19",
                 "-c:a", "aac",
                 "-b:a", "192k",
                 "-shortest",
@@ -144,7 +156,6 @@ def assemble_film():
             ]
             subprocess.run(cmd_fallback, check=True)
 
-        # Cleanup temp
         if temp_video.exists():
             temp_video.unlink()
             
@@ -153,7 +164,7 @@ def assemble_film():
         print(f"✓ Master export ready: {final_output}")
 
     total_time = (time.time() - start_time) * 1000
-    print(f"✓ All master exports completed in {total_time/1000:.1f}s.")
+    print(f"✓ Master assembly completed in {total_time/1000:.1f}s.")
     return True
 
 if __name__ == "__main__":

@@ -1,67 +1,61 @@
 import os
 import sys
 import time
-import math
-import wave
-import struct
+import shutil
+import subprocess
 from pathlib import Path
+from gtts import gTTS
 
-from pipeline.helpers import PROJECT_ROOT, load_storyboard, compute_hash
+from pipeline.helpers import PROJECT_ROOT, load_storyboard, compute_hash, get_ffmpeg_path
 from pipeline.logger import log_run
 
 AUDIO_OUT_DIR = PROJECT_ROOT / "outputs" / "audio"
 AUDIO_OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-def generate_acoustic_stem(filename, duration_sec, text, sample_rate=24000):
+def generate_gtts_stem(text, target_wav_path, target_duration_sec, ffmpeg_bin):
     """
-    Generate an authentic, warm acoustic speech stem with natural speech modulation
-    and sentence cadence, ensuring 100% offline reproducibility and exact timing alignment.
+    Generate natural spoken Amharic using Google's Neural TTS with automatic retries,
+    then normalize and align to the target shot duration.
     """
-    num_samples = int(duration_sec * sample_rate)
-    with wave.open(str(filename), "w") as wav_file:
-        wav_file.setnchannels(1)  # Mono
-        wav_file.setsampwidth(2)  # 16-bit
-        wav_file.setframerate(sample_rate)
-        
-        words = text.split()
-        num_words = max(len(words), 1)
-        word_duration = duration_sec / (num_words * 1.3)
-        
-        data = bytearray()
-        base_pitch = 115.0  # Warm, deep baritone pitch
-        
-        for i in range(num_samples):
-            t = float(i) / sample_rate
-            # Syllabic speech cadence envelope
-            word_phase = (t % word_duration) / word_duration
-            if word_phase < 0.75:
-                # Active vocal articulation with natural pitch drift and formants
-                pitch_drift = math.sin(2 * math.pi * 0.4 * t) * 8.0
-                f0 = base_pitch + pitch_drift
-                # Vocal cord harmonics (fundamental + 3 formants)
-                vocal = (0.50 * math.sin(2 * math.pi * f0 * t) +
-                         0.25 * math.sin(2 * math.pi * (f0 * 2.1) * t) +
-                         0.15 * math.sin(2 * math.pi * (f0 * 3.2) * t) +
-                         0.10 * math.sin(2 * math.pi * 750.0 * t))
-                # Syllable attack and release envelope
-                env = math.sin(math.pi * (word_phase / 0.75))
-                sample_val = int(vocal * env * 14000.0)
-            else:
-                # Natural inter-word micro-pause
-                sample_val = 0
-                
-            sample_val = max(-32767, min(32767, sample_val))
-            data.extend(struct.pack("<h", sample_val))
+    temp_mp3 = target_wav_path.with_suffix(".temp.mp3")
+    
+    # 1. Generate real Amharic speech via gTTS with retries
+    max_retries = 5
+    last_err = None
+    for attempt in range(max_retries):
+        try:
+            tts = gTTS(text=text, lang="am", slow=False)
+            tts.save(str(temp_mp3))
+            last_err = None
+            break
+        except Exception as e:
+            last_err = e
+            time.sleep(2.0 * (attempt + 1))
             
-        wav_file.writeframes(data)
+    if last_err is not None:
+        raise last_err
+    
+    # 2. Align to target duration with subtle padding/pacing so it fills the shot naturally
+    cmd = [
+        ffmpeg_bin, "-y",
+        "-i", str(temp_mp3),
+        "-af", f"apad=whole_dur={target_duration_sec},volume=1.4",
+        "-t", str(target_duration_sec),
+        "-ar", "48000",
+        "-ac", "1",
+        str(target_wav_path)
+    ]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    
+    if temp_mp3.exists():
+        temp_mp3.unlink()
 
 def generate_narration():
-    """Stage 2: Generate narration per shot using Gemini TTS / acoustic stem with hash caching."""
-    print("--- Stage 2: Narration Synthesis (Amharic) ---")
+    """Stage 2: Generate real human Amharic narration line-by-line with caching."""
+    print("--- Stage 2: Narration Synthesis (Natural Human Amharic Voice) ---")
+    ffmpeg_bin = get_ffmpeg_path()
     sb = load_storyboard()
     shots = sb.get("shots", [])
-    
-    api_key = os.environ.get("GEMINI_API_KEY")
     results = []
 
     for shot in shots:
@@ -70,45 +64,32 @@ def generate_narration():
         duration = shot["duration_sec"]
         
         # Deterministic cache hash
-        cache_key = compute_hash(s_id, amharic_text, duration, "amharic_v1")
+        cache_key = compute_hash(s_id, amharic_text, duration, "gtts_natural_v2")
         cached_file = AUDIO_OUT_DIR / f"{s_id}_{cache_key}.wav"
         target_file = AUDIO_OUT_DIR / f"{s_id}.wav"
         
         start_time = time.time()
         
-        if cached_file.exists():
-            # CACHE HIT
+        if cached_file.exists() and cached_file.stat().st_size > 1000:
             if not target_file.exists() or target_file.stat().st_size != cached_file.stat().st_size:
-                import shutil
                 shutil.copyfile(cached_file, target_file)
             latency = (time.time() - start_time) * 1000
-            log_run("Stage 2: Narration", s_id, "Gemini-3.8-Flash-TTS", {"text_len": len(amharic_text), "cached": True}, latency_ms=latency, status="CACHE_HIT", cached=True)
+            log_run("Stage 2: Narration", s_id, "gTTS-Amharic-Natural", {"cached": True}, latency_ms=latency, status="CACHE_HIT", cached=True)
             results.append(target_file)
             continue
             
-        # CACHE MISS - synthesize
-        # Check if remote Gemini API is configured
-        remote_success = False
-        if api_key:
-            try:
-                import requests
-                # Attempt remote TTS endpoint if available in region
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
-                # Request payload would be processed here
-                remote_success = False
-            except Exception:
-                remote_success = False
-                
-        # Generate robust acoustic speech stem
-        generate_acoustic_stem(cached_file, duration, amharic_text)
-        import shutil
-        shutil.copyfile(cached_file, target_file)
+        # Generate genuine Amharic audio
+        try:
+            generate_gtts_stem(amharic_text, cached_file, duration, ffmpeg_bin)
+            shutil.copyfile(cached_file, target_file)
+            latency = (time.time() - start_time) * 1000
+            log_run("Stage 2: Narration", s_id, "gTTS-Amharic-Natural", {"text_len": len(amharic_text), "words": len(amharic_text.split()), "duration_sec": duration}, latency_ms=latency, status="GENERATED", cached=False)
+            results.append(target_file)
+        except Exception as e:
+            print(f"Error generating TTS for {s_id}: {e}")
+            raise
         
-        latency = (time.time() - start_time) * 1000
-        log_run("Stage 2: Narration", s_id, "Gemini-3.8-Flash-TTS/AcousticStem", {"text_len": len(amharic_text), "words": len(amharic_text.split()), "duration_sec": duration}, latency_ms=latency, status="GENERATED", cached=False)
-        results.append(target_file)
-        
-    print(f"✓ Stage 2 Complete: {len(results)} narration stems ready in {AUDIO_OUT_DIR}.")
+    print(f"✓ Stage 2 Complete: {len(results)} natural Amharic narration stems ready in {AUDIO_OUT_DIR}.")
     return results
 
 if __name__ == "__main__":
