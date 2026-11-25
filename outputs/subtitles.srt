@@ -1,0 +1,40 @@
+1
+00:00:00,000 --> 00:00:08,000
+My family raised me with traditional farming wisdom and the sweat of their brow. With no modern machinery, they sacrificed everything to send me to school.
+
+2
+00:00:08,000 --> 00:00:16,000
+Our elders always taught us: 'Without the past behind you, there is no future ahead.' They ingrained in me never to forget the soil and the hands that fed me.
+
+3
+00:00:16,000 --> 00:00:23,000
+My family's toil propelled me into computer science. I learned the language of machines and delved into the depths of Artificial Intelligence.
+
+4
+00:00:23,000 --> 00:00:31,000
+As I engineered complex algorithms and machine learning models, one truth became crystal clear: the real struggles of the family who nurtured me.
+
+5
+00:00:31,000 --> 00:00:39,000
+An educated person's sacred duty is to repay the hands that fed them. True knowledge is not measured by certificates, but by the real change it brings to the community.
+
+6
+00:00:39,000 --> 00:00:47,000
+To honor that debt, I built EthioCropAI—bridging cutting-edge artificial intelligence with agronomic science to empower our farmers.
+
+7
+00:00:47,000 --> 00:00:56,000
+By scanning a single leaf, farmers instantly detect crop diseases on their phones, receiving actionable treatments in their own language before harvests are lost.
+
+8
+00:00:56,000 --> 00:01:04,000
+By combining soil science with live telemetry, we anchor yesterday's traditional sweat with today's AI technology.
+
+9
+00:01:04,000 --> 00:01:14,000
+I came from the field. I grew through AI. And now, armed with knowledge, I return to repay my debt to the soil and community that raised me.
+
+10
+00:01:14,000 --> 00:01:22,000
+Because technology only finds its true meaning when it serves the hands that feed us.
+

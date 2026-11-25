@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StoryboardSchema",
+  "description": "Validation schema for the Heritage Short film storyboard contract",
+  "type": "object",
+  "required": [
+    "title",
+    "version",
+    "language",
+    "target_duration_seconds",
+    "aspect_ratios",
+    "character",
+    "shots",
+    "music_cues"
+  ],
+  "properties": {
+    "title": { "type": "string" },
+    "version": { "type": "string" },
+    "language": {
+      "type": "object",
+      "required": ["narration", "subtitles"],
+      "properties": {
+        "narration": { "type": "string" },
+        "subtitles": { "type": "string" }
+      }
+    },
+    "target_duration_seconds": { "type": "number", "minimum": 60, "maximum": 90 },
+    "aspect_ratios": {
+      "type": "array",
+      "items": { "type": "string", "enum": ["9:16", "16:9"] }
+    },
+    "character": {
+      "type": "object",
+      "required": ["identity", "representation"],
+      "properties": {
+        "identity": { "type": "string" },
+        "representation": { "type": "string" }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "chapter",
+          "start_sec",
+          "end_sec",
+          "duration_sec",
+          "source_asset",
+          "visual_description",
+          "camera_motion",
+          "animation_type",
+          "narration",
+          "reasoning"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "chapter": { "type": "string" },
+          "start_sec": { "type": "number", "minimum": 0 },
+          "end_sec": { "type": "number" },
+          "duration_sec": { "type": "number", "minimum": 2 },
+          "source_asset": { "type": "string" },
+          "visual_description": { "type": "string" },
+          "camera_motion": { "type": "string" },
+          "animation_type": { "type": "string", "enum": ["ken_burns", "subtle_parallax", "still_hold", "image_to_video"] },
+          "narration": {
+            "type": "object",
+            "required": ["amharic", "english_subtitle"],
+            "properties": {
+              "amharic": { "type": "string" },
+              "english_subtitle": { "type": "string" }
+            }
+          },
+          "audio": {
+            "type": "object",
+            "properties": {
+              "music_cue": { "type": "string" },
+              "ambient_fx": { "type": "string" }
+            }
+          },
+          "reasoning": { "type": "string" }
+        }
+      }
+    },
+    "music_cues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["cue_id", "start_sec", "end_sec", "mood", "instruments"],
+        "properties": {
+          "cue_id": { "type": "string" },
+          "start_sec": { "type": "number" },
+          "end_sec": { "type": "number" },
+          "mood": { "type": "string" },
+          "instruments": { "type": "string" },
+          "ducking": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}
