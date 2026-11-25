@@ -12,50 +12,57 @@ VIDEO_DIR = PROJECT_ROOT / "outputs" / "video"
 VIDEO_DIR.mkdir(parents=True, exist_ok=True)
 KEYFRAMES_DIR = PROJECT_ROOT / "outputs" / "keyframes"
 
-def build_motion_filter(shot_id, duration_sec, aspect, width, height):
+def build_cinematic_motion_filter(shot_id, duration_sec, aspect, width, height):
     """
-    Construct tailored cinematic camera movement and color grading for each shot:
-    - Custom zoom/pan direction
-    - Smooth 0.5s head/tail dissolves
-    - Subtle warm documentary color grading (highland greens & warm earth)
+    Construct high-production cinematic documentary motion:
+    - Directional camera movement (zoompan) tailored to narrative beat
+    - Subtle vignette focusing subject
+    - Warm documentary color grade (highland greenery, rich earth, radiant skin tones)
+    - Organic film texture & seamless 0.5s dissolve transitions
     """
     total_frames = int(duration_sec * 24)
     
-    # 1. Camera movement per narrative beat
+    # 1. Continuous camera motion tailored to each scene
     if shot_id == "shot_01":
-        # Sweeping downward tilt over valley
-        zoom_expr = f"zoompan=z='min(zoom+0.0006,1.09)':x='iw/2-(iw/zoom/2)':y='min(ih/2-(ih/zoom/2)+on*0.12,ih-ih/zoom)':d={total_frames}:s={width}x{height}:fps=24"
+        # Slow drone-like push and downward tilt across valley
+        motion = f"zoompan=z='min(zoom+0.0006,1.10)':x='iw/2-(iw/zoom/2)':y='min(ih/2-(ih/zoom/2)+on*0.15,ih-ih/zoom)':d={total_frames}:s={width}x{height}:fps=24"
     elif shot_id == "shot_02":
-        # Horizontal pan across ancient tree & village
-        zoom_expr = f"zoompan=z='1.06':x='min((iw/2-(iw/zoom/2))+on*0.25,iw-iw/zoom)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
+        # Horizontal cinematic tracking across village & tree
+        motion = f"zoompan=z='1.06':x='min((iw/2-(iw/zoom/2))+on*0.30,iw-iw/zoom)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
     elif shot_id in ["shot_03", "shot_04"]:
-        # Intimate push-in on coding and reflection
-        zoom_expr = f"zoompan=z='min(zoom+0.0007,1.12)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
+        # Slow intimate push-in on concentration and coding
+        motion = f"zoompan=z='min(zoom+0.0008,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
     elif shot_id == "shot_05":
-        # Pull-back revealing the dual-screen code architecture
-        zoom_expr = f"zoompan=z='max(1.10-on*0.0005,1.01)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
+        # Smooth pull-back revealing dual screens
+        motion = f"zoompan=z='max(1.12-on*0.0006,1.01)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
     elif shot_id in ["shot_06", "shot_07", "shot_08"]:
-        # Scanning inspection drift across EthioCropAI interface
-        zoom_expr = f"zoompan=z='min(zoom+0.0005,1.08)':x='min((iw/2-(iw/zoom/2))+on*0.15,iw-iw/zoom)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
+        # Smooth scanning motion across the EthioCropAI interface and diagnostic telemetry
+        motion = f"zoompan=z='min(zoom+0.0005,1.09)':x='min((iw/2-(iw/zoom/2))+on*0.22,iw-iw/zoom)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
     elif shot_id == "shot_09":
-        # Deep focus push-in on hands holding the crop leaf
-        zoom_expr = f"zoompan=z='min(zoom+0.0008,1.14)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
+        # Deep emotional push-in on hands holding the crop leaf in the field
+        motion = f"zoompan=z='min(zoom+0.0009,1.16)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
     else:
-        # Hero horizon pull-out to sunset
-        zoom_expr = f"zoompan=z='max(1.08-on*0.0004,1.01)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
+        # Triumphant horizon pull-out to sunset
+        motion = f"zoompan=z='max(1.09-on*0.0005,1.01)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={total_frames}:s={width}x{height}:fps=24"
 
-    # 2. Cinematic color grade + soft crossfade head/tail dissolve
-    fade_in = "fade=t=in:st=0:d=0.4"
-    fade_out = f"fade=t=out:st={duration_sec - 0.4}:d=0.4"
-    grade = "eq=contrast=1.07:brightness=0.01:saturation=1.14,unsharp=3:3:0.6:3:3:0.0"
+    # 2. Cinematic aesthetic enhancements:
+    # Soft dissolves at head/tail
+    fade_in = "fade=t=in:st=0:d=0.5"
+    fade_out = f"fade=t=out:st={duration_sec - 0.5}:d=0.5"
+    # Documentary color grading: Rich contrast, warm highlights, vivid green foliage
+    grade = "eq=contrast=1.08:brightness=0.01:saturation=1.16,unsharp=3:3:0.6:3:3:0.0"
+    # Subtle cinematic vignette
+    vignette = "vignette=angle=0.4"
+    # Organic film texture
+    grain = "noise=alls=4:allf=t+u"
     
-    full_filter = f"{zoom_expr},{fade_in},{fade_out},{grade}"
+    full_filter = f"{motion},{fade_in},{fade_out},{grade},{vignette},{grain}"
     return full_filter
 
 def create_cinematic_clip(ffmpeg_bin, image_path, output_path, shot_id, duration_sec, aspect):
-    """Render high-fidelity 24fps motion clip with camera movement and grading."""
+    """Render 24fps motion clip with dynamic camera motion, grading, and organic film texture."""
     width, height = (1080, 1920) if aspect == "9_16" else (1920, 1080)
-    vf = build_motion_filter(shot_id, duration_sec, aspect, width, height)
+    vf = build_cinematic_motion_filter(shot_id, duration_sec, aspect, width, height)
 
     cmd = [
         ffmpeg_bin, "-y",
@@ -67,7 +74,7 @@ def create_cinematic_clip(ffmpeg_bin, image_path, output_path, shot_id, duration
         "-pix_fmt", "yuv420p",
         "-r", "24",
         "-preset", "veryfast",
-        "-crf", "19",
+        "-crf", "18",
         str(output_path)
     ]
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -75,8 +82,8 @@ def create_cinematic_clip(ffmpeg_bin, image_path, output_path, shot_id, duration
         raise RuntimeError(f"FFmpeg error rendering motion clip for {shot_id}:\n{res.stderr.decode('utf-8', errors='ignore')}")
 
 def generate_moving_shots():
-    """Stage 4: Generate cinematic moving video shots with camera motion and grading."""
-    print("--- Stage 4: Moving Shots Synthesis (Cinematic Camera Motion & Dissolves) ---")
+    """Stage 4: Generate cinematic moving video shots."""
+    print("--- Stage 4: Moving Shots Synthesis (Cinematic Camera Motion & Film Grading) ---")
     ffmpeg_bin = get_ffmpeg_path()
     sb = load_storyboard()
     shots = sb.get("shots", [])
@@ -94,7 +101,7 @@ def generate_moving_shots():
                 kf_bytes = f.read()
                 
             start_time = time.time()
-            cache_key = compute_hash(s_id, kf_bytes, duration, aspect, "cinematic_dissolve_v2")
+            cache_key = compute_hash(s_id, kf_bytes, duration, aspect, "cinema_grade_v4")
             cached_clip = VIDEO_DIR / f"clip_{s_id}_{aspect}_{cache_key}.mp4"
             target_clip = VIDEO_DIR / f"clip_{s_id}_{aspect}.mp4"
             
