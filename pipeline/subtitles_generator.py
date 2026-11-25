@@ -2,7 +2,7 @@
 Subtitles Generator — Enhanced Cinematic Typewriter Effect.
 
 Improvements over v1:
-- Each word appears with a character-by-character reveal using \k karaoke tags
+- Each word appears with a character-by-character reveal using karaoke tags
   AND a secondary fade-in glow effect via dialogue override.
 - Lines are intelligently word-wrapped at 36 chars (9:16) / 55 chars (16:9)
   so text NEVER overflows or gets cropped at edges.

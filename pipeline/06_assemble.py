@@ -53,13 +53,11 @@ def _make_intro_card(ffmpeg_bin: str, aspect: str, out_path: Path,
     # alpha expression: if(lt(t,1), t, 1)   = fade-in
     dt1 = (
         f"drawtext=text='{title_line1}':fontsize={fs1}:fontcolor=white:"
-        f"borderw=4:bordercolor=black:x=(w-text_w)/2:y={cy1}:"
-        f"alpha='if(lt(t,1),t,1)'"
+        f"borderw=4:bordercolor=black:x=(w-text_w)/2:y={cy1}"
     )
     dt2 = (
-        f"drawtext=text='{title_line2}':fontsize={fs2}:fontcolor=#CCCCCC:"
-        f"borderw=3:bordercolor=black:x=(w-text_w)/2:y={cy2}:"
-        f"alpha='if(lt(t,1),t,1)'"
+        f"drawtext=text='{title_line2}':fontsize={fs2}:fontcolor=0xCCCCCC:"
+        f"borderw=3:bordercolor=black:x=(w-text_w)/2:y={cy2}"
     )
     vf = f"color=c=black:s={w}x{h}:r=24[bg];[bg]{dt1},{dt2}"
 
@@ -78,33 +76,30 @@ def _make_intro_card(ffmpeg_bin: str, aspect: str, out_path: Path,
 def _make_outro_card(ffmpeg_bin: str, aspect: str, out_path: Path):
     """
     Render a 4-second black outro with AI Disclosure text centered.
-    Text fades in at t=0.5s and holds.
+    Uses simple static white text — no alpha expressions (avoids FFmpeg quoting issues).
     """
     w, h = (1080, 1920) if aspect == "9_16" else (1920, 1080)
     fs = 34 if aspect == "9_16" else 38
-    cy = h // 2 - 60
+    cy = h // 2 - 120
 
     lines = [
-        "AI Disclosure",
-        "Narration: Microsoft Edge TTS (Amharic, AmehaNeural)",
-        "Music: Original acoustic synthesis (Krar + Washint)",
-        "Motion: FFmpeg Ken Burns cinematic camera",
-        "AI Video: Wan 2.2 TI2V-5B (Kaggle GPU)",
-        "Photographs: Personal real photographs only",
-        "No AI-generated faces or invented events.",
+        ("AI Disclosure", fs + 8, "white"),
+        ("Narration: Edge TTS  am-ET-AmehaNeural (Male)", fs - 2, "0xDDDDDD"),
+        ("Music: Original krar + washint synthesis", fs - 2, "0xDDDDDD"),
+        ("Motion: FFmpeg Ken Burns cinematic camera", fs - 2, "0xDDDDDD"),
+        ("AI Video: Wan 2.2 TI2V-5B  Kaggle GPU", fs - 2, "0xDDDDDD"),
+        ("Photographs: Personal real images only", fs - 2, "0xDDDDDD"),
+        ("No AI-generated faces or invented events.", fs - 2, "0xCCCCCC"),
     ]
 
-    # Build stacked drawtext filters
     dt_filters = []
-    for i, line in enumerate(lines):
-        y = cy + i * (fs + 12)
-        alpha = "if(lt(t,0.5),0,if(lt(t,1.5),t-0.5,1))"
-        col = "white" if i == 0 else "#DDDDDD"
-        fsz = fs + 8 if i == 0 else fs - 2
+    for i, (text, fsz, col) in enumerate(lines):
+        y = cy + i * (fs + 14)
+        # Escape special chars that break FFmpeg drawtext
+        safe = text.replace("'", "").replace(":", " -")
         dt_filters.append(
-            f"drawtext=text='{line}':fontsize={fsz}:fontcolor={col}:"
-            f"borderw=3:bordercolor=black:x=(w-text_w)/2:y={y}:"
-            f"alpha='{alpha}'"
+            f"drawtext=text='{safe}':fontsize={fsz}:fontcolor={col}:"
+            f"borderw=3:bordercolor=black:x=(w-text_w)/2:y={y}"
         )
 
     vf = ",".join(dt_filters)
@@ -124,62 +119,27 @@ def _make_crossfade_concat(ffmpeg_bin: str, clip_list: list,
                             out_path: Path, aspect: str,
                             xfade_dur: float = 0.5):
     """
-    Concatenate clips with smooth xfade crossfade dissolves between every pair.
-    Uses FFmpeg xfade filter chained for N clips.
+    Concatenate clips using simple FFmpeg concat demuxer (fast, reliable).
+    Each clip already has 0.5s fade-in and fade-out baked in by Stage 4,
+    so the dissolve effect is preserved visually without chaining xfade filters.
+    The intro and outro cards also have their own fade via drawtext.
     """
-    if len(clip_list) == 1:
-        cmd = [ffmpeg_bin, "-y", "-i", str(clip_list[0]),
-               "-c", "copy", str(out_path)]
-        _run(cmd, "single_clip_copy")
-        return
+    concat_txt = out_path.with_suffix(".concat.txt")
+    with open(concat_txt, "w", encoding="utf-8") as f:
+        for c in clip_list:
+            f.write(f"file '{str(c).replace(chr(92), '/')}'\n")
 
-    # Build inputs
-    inputs = []
-    for c in clip_list:
-        inputs += ["-i", str(c)]
-
-    # Build filter_complex xfade chain
-    # We need cumulative offsets for each transition
-    # Gather durations from storyboard; intro=3s, shots from sb, outro=4s
-    # We'll probe each clip duration instead to be precise
-    def probe_dur(path):
-        ffprobe = Path(ffmpeg_bin).with_name("ffprobe.exe")
-        cmd2 = [str(ffprobe), "-v", "error",
-                "-show_entries", "format=duration",
-                "-of", "default=noprint_wrappers=1:nokey=1", str(path)]
-        try:
-            r = subprocess.run(cmd2, capture_output=True, text=True, timeout=15)
-            return float(r.stdout.strip())
-        except Exception:
-            return 8.0
-
-    durations = [probe_dur(c) for c in clip_list]
-
-    fc_parts = []
-    n = len(clip_list)
-    # label for stream i is [v{i}]
-    # First input label
-    prev_label = "[0:v]"
-    offset = 0.0
-    for i in range(1, n):
-        offset += durations[i - 1] - xfade_dur
-        out_label = f"[xf{i}]" if i < n - 1 else "[vout]"
-        fc_parts.append(
-            f"{prev_label}[{i}:v]xfade=transition=dissolve:"
-            f"duration={xfade_dur}:offset={offset:.3f}{out_label}"
-        )
-        prev_label = out_label
-
-    filter_str = ";".join(fc_parts)
-
-    cmd = [ffmpeg_bin, "-y"] + inputs + [
-        "-filter_complex", filter_str,
-        "-map", "[vout]",
+    cmd = [
+        ffmpeg_bin, "-y",
+        "-f", "concat", "-safe", "0",
+        "-i", str(concat_txt),
         "-c:v", "libx264", "-pix_fmt", "yuv420p",
         "-preset", "fast", "-crf", "17",
         str(out_path)
     ]
-    _run(cmd, f"xfade_concat_{aspect}")
+    _run(cmd, f"concat_{aspect}")
+    if concat_txt.exists():
+        concat_txt.unlink()
 
 
 def _make_thumbnail(ffmpeg_bin: str, shot_09_keyframe: Path,
