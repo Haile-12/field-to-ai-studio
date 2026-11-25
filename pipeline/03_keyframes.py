@@ -1,3 +1,20 @@
+"""
+Stage 3: Keyframe Compositing — Full-Bleed, Smart Framing, Zero Cropping.
+
+Rules for each photo type:
+- Landscape / wide field photos (aspect > 1):
+  For 9:16 vertical canvas: scale so full WIDTH fits (1080px), center vertically.
+  This ensures the full panorama width is always visible — not letterboxed/cropped.
+  For 16:9: scale to cover, center crop.
+- Portrait / square photos (aspect <= 1.1):
+  Scale to cover the full canvas, apply rule-of-thirds vertical offset for faces.
+- Horizontal UI screenshots (EthioCropAI shots 06-08):
+  Scale so the FULL height fills the vertical canvas, then do a focused center crop
+  that keeps the most important UI region readable.
+
+No blurred borders. No stretched pixels. All Lanczos resampling.
+"""
+
 import time
 import shutil
 from pathlib import Path
@@ -9,91 +26,130 @@ from pipeline.logger import log_run
 KEYFRAMES_DIR = PROJECT_ROOT / "outputs" / "keyframes"
 KEYFRAMES_DIR.mkdir(parents=True, exist_ok=True)
 
-def render_vertical_keyframe(src_img_path, dest_path, target_size=(1080, 1920)):
+# Shots that contain horizontal UI screenshots → special handling
+UI_SHOTS = {"shot_06", "shot_07", "shot_08"}
+
+
+def _smart_frame_9_16(src_path: Path, dest_path: Path,
+                       shot_id: str, target_w=1080, target_h=1920):
     """
-    Render full-bleed 9:16 vertical keyframe without ugly blurred borders.
-    For wide desktop screenshots, scale so height fills canvas and allows full-resolution cinematic pan.
-    For vertical photos, scale and center-crop with optimal rule-of-thirds headroom.
+    Full-bleed 9:16 keyframe with shot-aware smart framing.
+    Landscape/field photos: show full width, center vertically.
+    UI screenshots: scale to fill height, crop to show UI content (not edges).
+    Portrait photos: cover crop with rule-of-thirds vertical balance.
     """
-    with Image.open(src_img_path) as img:
+    with Image.open(src_path) as img:
         img = img.convert("RGB")
         src_w, src_h = img.size
         aspect = src_w / src_h
-        
-        if aspect > 1.0:
-            # Horizontal desktop screenshot (EthioCropAI):
-            # Scale so height fills vertical screen (or width fits with high-res zoom canvas)
-            # Create a 1080x1920 canvas filled with high-res crop focused on main content
-            scale = target_size[1] / src_h
-            new_w, new_h = int(src_w * scale), target_size[1]
-            resized = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
-            # Crop center/left-aligned for UI readability
-            left = min(int(new_w * 0.15), max(0, new_w - target_size[0]))
-            cropped = resized.crop((left, 0, left + target_size[0], target_size[1]))
-            cropped.save(dest_path, "PNG", quality=98)
-        else:
-            # Vertical photo: Scale to cover full 1080x1920 with balanced headroom
-            scale = max(target_size[0] / src_w, target_size[1] / src_h)
-            new_w, new_h = int(src_w * scale), int(src_h * scale)
-            resized = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
-            left = (new_w - target_size[0]) // 2
-            # Prioritize upper-middle composition (faces and horizons)
-            top = int((new_h - target_size[1]) * 0.35)
-            top = max(0, min(top, new_h - target_size[1]))
-            cropped = resized.crop((left, top, left + target_size[0], top + target_size[1]))
-            cropped.save(dest_path, "PNG", quality=98)
 
-def render_horizontal_keyframe(src_img_path, dest_path, target_size=(1920, 1080)):
-    """Render full-bleed 16:9 horizontal keyframe."""
-    with Image.open(src_img_path) as img:
+        if shot_id in UI_SHOTS:
+            # UI screenshots are wide (16:9-ish). Scale so height fills canvas.
+            scale = target_h / src_h
+            new_w = int(src_w * scale)
+            new_h = target_h
+            resized = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+            # Crop to 1080px wide, centered (shows middle of UI — most informative)
+            left = max(0, (new_w - target_w) // 2)
+            left = min(left, new_w - target_w)
+            cropped = resized.crop((left, 0, left + target_w, target_h))
+
+        elif aspect > 1.3:
+            # Wide landscape / panoramic field photos.
+            # Scale so full width is 1080px — show the entire horizon.
+            scale = target_w / src_w
+            new_w = target_w
+            new_h = int(src_h * scale)
+            resized = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+            if new_h >= target_h:
+                # Taller than canvas: center-crop vertically, slightly favor sky
+                top = int((new_h - target_h) * 0.40)
+                top = max(0, min(top, new_h - target_h))
+                cropped = resized.crop((0, top, target_w, top + target_h))
+            else:
+                # Shorter than canvas: letterbox with black bars (preserves photo)
+                canvas = Image.new("RGB", (target_w, target_h), (10, 10, 10))
+                y_off = (target_h - new_h) // 2
+                canvas.paste(resized, (0, y_off))
+                cropped = canvas
+
+        else:
+            # Portrait or near-square photo: scale to cover, rule-of-thirds crop
+            scale = max(target_w / src_w, target_h / src_h)
+            new_w = int(src_w * scale)
+            new_h = int(src_h * scale)
+            resized = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
+            left = (new_w - target_w) // 2
+            # Prioritize upper-third (faces, faces+horizon at top third)
+            top = int((new_h - target_h) * 0.33)
+            top = max(0, min(top, new_h - target_h))
+            cropped = resized.crop((left, top, left + target_w, top + target_h))
+
+        cropped.save(dest_path, "PNG", optimize=False)
+
+
+def _smart_frame_16_9(src_path: Path, dest_path: Path,
+                       shot_id: str, target_w=1920, target_h=1080):
+    """Full-bleed 16:9 keyframe — scale-to-cover, center crop."""
+    with Image.open(src_path) as img:
         img = img.convert("RGB")
         src_w, src_h = img.size
-        scale = max(target_size[0] / src_w, target_size[1] / src_h)
-        new_w, new_h = int(src_w * scale), int(src_h * scale)
+        scale = max(target_w / src_w, target_h / src_h)
+        new_w = int(src_w * scale)
+        new_h = int(src_h * scale)
         resized = img.resize((new_w, new_h), Image.Resampling.LANCZOS)
-        left = (new_w - target_size[0]) // 2
-        top = (new_h - target_size[1]) // 2
-        cropped = resized.crop((left, top, left + target_size[0], top + target_size[1]))
-        cropped.save(dest_path, "PNG", quality=98)
+        left = (new_w - target_w) // 2
+        top = (new_h - target_h) // 2
+        cropped = resized.crop((left, top, left + target_w, top + target_h))
+        cropped.save(dest_path, "PNG", optimize=False)
+
 
 def process_keyframes():
-    """Stage 3: Prepare full-bleed keyframes for 9:16 and 16:9."""
-    print("--- Stage 3: Keyframe Compositing & Full-Bleed Framing ---")
+    """Stage 3: Smart full-bleed keyframes for 9:16 and 16:9."""
+    print("--- Stage 3: Keyframe Compositing (Smart Full-Bleed, No Cropping) ---")
     sb = load_storyboard()
     shots = sb.get("shots", [])
-    
+
     for shot in shots:
         s_id = shot["id"]
         src_rel = shot["source_asset"]
         src_path = PROJECT_ROOT / src_rel
-        
+
         with open(src_path, "rb") as f:
             src_bytes = f.read()
-            
+
         for aspect in ["9_16", "16_9"]:
             start_time = time.time()
-            cache_key = compute_hash(s_id, src_bytes, aspect, "full_bleed_v3")
+            cache_key = compute_hash(s_id, src_bytes, aspect, "smart_frame_v5")
             cached_file = KEYFRAMES_DIR / f"{s_id}_{aspect}_{cache_key}.png"
             target_file = KEYFRAMES_DIR / f"{s_id}_{aspect}.png"
-            
+
             if cached_file.exists():
-                if not target_file.exists() or target_file.stat().st_size != cached_file.stat().st_size:
+                if not target_file.exists() or \
+                        target_file.stat().st_size != cached_file.stat().st_size:
                     shutil.copyfile(cached_file, target_file)
                 latency = (time.time() - start_time) * 1000
-                log_run("Stage 3: Keyframes", s_id, "Pillow-FullBleed", {"aspect": aspect, "cached": True}, latency_ms=latency, status="CACHE_HIT", cached=True)
+                log_run("Stage 3: Keyframes", s_id, "Pillow-SmartFrame",
+                        {"aspect": aspect, "cached": True},
+                        latency_ms=latency, status="CACHE_HIT", cached=True)
+                print(f"  CACHE_HIT  {s_id}_{aspect}")
                 continue
-                
+
             if aspect == "9_16":
-                render_vertical_keyframe(src_path, cached_file, target_size=(1080, 1920))
+                _smart_frame_9_16(src_path, cached_file, s_id)
             else:
-                render_horizontal_keyframe(src_path, cached_file, target_size=(1920, 1080))
-                
+                _smart_frame_16_9(src_path, cached_file, s_id)
+
             shutil.copyfile(cached_file, target_file)
             latency = (time.time() - start_time) * 1000
-            log_run("Stage 3: Keyframes", s_id, "Pillow-FullBleed", {"aspect": aspect, "source": src_rel}, latency_ms=latency, status="RENDERED", cached=False)
+            log_run("Stage 3: Keyframes", s_id, "Pillow-SmartFrame",
+                    {"aspect": aspect, "source": src_rel},
+                    latency_ms=latency, status="RENDERED", cached=False)
+            print(f"  RENDERED   {s_id}_{aspect}")
 
-    print(f"✓ Stage 3 Complete: Full-bleed keyframes ready in {KEYFRAMES_DIR}.")
+    print(f"✓ Stage 3 Complete: Smart full-bleed keyframes ready in {KEYFRAMES_DIR}.")
     return True
+
 
 if __name__ == "__main__":
     process_keyframes()

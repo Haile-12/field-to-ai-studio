@@ -1,11 +1,11 @@
 {
   "title": "From the Field to AI, and Back to the Field",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "language": {
     "narration": "Amharic",
     "subtitles": "English"
   },
-  "target_duration_seconds": 82,
+  "target_duration_seconds": 90,
   "aspect_ratios": ["9:16", "16:9"],
   "character": {
     "identity": "Farmer's son and AI software engineer (personal authentic self)",
@@ -16,240 +16,240 @@
       "id": "shot_01",
       "chapter": "Chapter 1: The Roots",
       "start_sec": 0,
-      "end_sec": 8,
-      "duration_sec": 8,
+      "end_sec": 10,
+      "duration_sec": 10,
       "source_asset": "assets/raw/photo_3_2026-11-25_10-37-01.jpg",
       "visual_description": "Sweeping highland valley with terraced green fields, winding riverbed, and distant morning mountains.",
-      "camera_motion": "Slow downward tilt and subtle push-in across the terraced fields.",
+      "camera_motion": "Slow drone-like push-in and downward tilt across terraced fields.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ቤተሰቦቼ ያሳደጉኝ በባህላዊው እርሻ ጥበብና በላባቸው ወዝ ነው። ምንም ዘመናዊ መሣሪያ ባይኖራቸውም፤ እኔን አስተምረው ለቁምነገር ለማብቃት ያልከፈሉት መስዋዕትነት አልነበረም።",
-        "english_subtitle": "My family raised me with traditional farming wisdom and the sweat of their brow. With no modern machinery, they sacrificed everything to send me to school."
+        "amharic": "ከዚህ አፈር ነው የተወለድኩ። ቤተሰቦቼ ምርቃቸውን ሲያነሱ ሳይ ዓይኖቼ ሲከፈቱ ነው ያደኩ። ያ ሜዳ፣ ያ ደን፣ ያ ሰሞ ዝናብ — ያ ሁሉ ትምህርት ቤቴ ነበር።",
+        "english_subtitle": "I was born from this soil. I grew up watching my family harvest what their bare hands planted. That field, that rain, that land — it was my first school."
       },
       "audio": {
         "music_cue": "cue_roots",
-        "ambient_fx": "Gentle morning breeze, highland birdsong"
+        "ambient_fx": "none"
       },
-      "reasoning": "Establishes rural origin, traditional agricultural foundation, and parental sacrifice."
+      "reasoning": "Cinematic establishing shot. Opens with the land — only music, no sound effects."
     },
     {
       "id": "shot_02",
       "chapter": "Chapter 1: The Roots",
-      "start_sec": 8,
-      "end_sec": 16,
-      "duration_sec": 8,
+      "start_sec": 10,
+      "end_sec": 20,
+      "duration_sec": 10,
       "source_asset": "assets/raw/photo_4_2026-11-25_10-37-01.jpg",
-      "visual_description": "Village settlement with terraced hillsides, prominent ancient acacia/sycamore tree, and rural footpaths.",
-      "camera_motion": "Slow horizontal pan to the right revealing village dwellings and ridge trails.",
+      "visual_description": "Village settlement with terraced hillsides, prominent ancient acacia tree, and rural footpaths.",
+      "camera_motion": "Slow horizontal pan revealing village dwellings and ridge trails.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "አባቴ ሁልጊዜ፤ “የ ኋላ ከሌለ የለም የፊቱ” ይለኝ ነበር። የትም ብደርስ የመጣሁበትን መሬት፣ የደከሙልኝን እጆች እንዳልረሳ በውስጤ ተቀርጾ አደግሁ።",
-        "english_subtitle": "my father always taught me: 'Without the past behind you, there is no future ahead.' He ingrained in me never to forget the soil and the hands that fed me."
+        "amharic": "አባቴ ሁልጊዜ ያስተምረኝ ነበር — ኋላ ካልጠበቅህ የፊቱ የለህም። ምንም ዘመናዊ መሣሪያ ሳይኖራቸው ቤተሰቦቼ ያስጠናኝ ያ ፍቅር ወደ ትምህርት ቤት ላኩኝ። ያ መስዋዕትነት ዛሬ ድረስ ጥዬው አላውቅም።",
+        "english_subtitle": "My father taught me: without roots, there is no future. With only love and no modern tools, my family sent me to school. That sacrifice I have never forgotten."
       },
       "audio": {
         "music_cue": "cue_roots",
-        "ambient_fx": "Distant rustling leaves, pastoral quiet"
+        "ambient_fx": "none"
       },
-      "reasoning": "Grounds the cultural philosophy and ancestral proverb that motivates the journey."
+      "reasoning": "Central proverb and parental sacrifice. No ambient FX — purely musical and intimate."
     },
     {
       "id": "shot_03",
       "chapter": "Chapter 2: The Journey",
-      "start_sec": 16,
-      "end_sec": 23,
-      "duration_sec": 7,
+      "start_sec": 20,
+      "end_sec": 29,
+      "duration_sec": 9,
       "source_asset": "assets/raw/photo_2025-12-05_18-40-38 (2).jpg",
-      "visual_description": "High-angle perspective of developer seated at workspace, laptop screen displaying code, room overlooking urban skyline.",
+      "visual_description": "High-angle perspective of developer seated at workspace, laptop screen displaying code.",
       "camera_motion": "Slow controlled zoom-in towards the laptop display.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "የቤተሰቤ ድካም ወደ ኮምፒውተር ሳይንስ ዓለም አደረሰኝ። የኮዲንግ ቋንቋ ተማርኩ፤ ወደ ሰው ሠራሽ አስተውሎት (AI) ጥልቀትም ገባሁ።",
-        "english_subtitle": "My family's toil propelled me into computer science. I learned the language of machines and delved into the depths of Artificial Intelligence."
+        "amharic": "ያ ድካምና ፍቅር ወደ ኮምፒውተር ሳይንስ ዓለም አደረሰኝ። ኮዲንግ ተማርኩ። ወደ ሰው ሠራሽ አስተውሎት ጥልቅ ዓለምም ተቀላቀልኩ።",
+        "english_subtitle": "Their love and sacrifice drove me into computer science. I learned to code. I entered the deep world of Artificial Intelligence."
       },
       "audio": {
         "music_cue": "cue_journey",
-        "ambient_fx": "Subtle low hum, keyboard acoustic warmth"
+        "ambient_fx": "none"
       },
-      "reasoning": "Marks the narrative transition from rural soil to computer science and higher education."
+      "reasoning": "Transition: from soil to screen. Visually dramatic angle, emotionally propulsive."
     },
     {
       "id": "shot_04",
       "chapter": "Chapter 2: The Journey",
-      "start_sec": 23,
-      "end_sec": 31,
-      "duration_sec": 8,
+      "start_sec": 29,
+      "end_sec": 38,
+      "duration_sec": 9,
       "source_asset": "assets/raw/photo_2025-12-05_18-40-38.jpg",
-      "visual_description": "Clean documentary profile shot of the developer coding at desk facing bright natural window light.",
-      "camera_motion": "Slow cinematic push-in on subject in deep concentration.",
+      "visual_description": "Documentary profile of developer coding at desk, natural window light illuminating the focus.",
+      "camera_motion": "Slow intimate push-in on subject in deep concentration at the window.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ውስብስብ አልጎሪዝሞችን ስገነባና የሞዴሎች አሠራር ሲገባኝ፤ አንድ ነገር በግልጽ ታየኝ፦ ያሳደገኝን ቤተሰብ እውነተኛ ችግር።",
-        "english_subtitle": "As I engineered complex algorithms and machine learning models, one truth became crystal clear: the real struggles of the family who nurtured me."
+        "amharic": "ውስብስብ አልጎሪዝምና የሞዴሎች ሒሳብ ሲገባኝ፤ አዕምሮዬ ወደ ሌላ ቦታ ሄደ — ወደ ቤት። ወደ አባቴ ሜዳ። ወደ ያ የደከሙ እጆች።",
+        "english_subtitle": "As algorithms and models made sense to me, my mind always travelled somewhere else — back home. Back to my father's field. Back to those tired, working hands."
       },
       "audio": {
         "music_cue": "cue_journey",
-        "ambient_fx": "Soft rhythmic keyboard strokes"
+        "ambient_fx": "none"
       },
-      "reasoning": "Illustrates mastering technology while realizing the gap between tech research and family reality."
+      "reasoning": "Intimate emotional beat: intelligence growing while heart pulls back to roots."
     },
     {
       "id": "shot_05",
       "chapter": "Chapter 3: The Transformation",
-      "start_sec": 31,
-      "end_sec": 39,
-      "duration_sec": 8,
+      "start_sec": 38,
+      "end_sec": 47,
+      "duration_sec": 9,
       "source_asset": "assets/raw/photo_2_2026-11-25_10-37-01.jpg",
-      "visual_description": "Dual-monitor developer workstation with code scrolling on the vertical screen alongside laptop.",
-      "camera_motion": "Gentle pull-back with subtle tilt highlighting the code architecture.",
+      "visual_description": "Dual-monitor developer workstation with code and research on screens.",
+      "camera_motion": "Gentle pull-back revealing full dual-screen setup, then settle.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "የተማረ ሰው ትልቁ ዕዳ፤ ለመገበው ማኅበረሰብ ውለታ መመለስ ነው። እውነተኛ ዕውቀትና ዕድገት የሚለካው በወረቀት ሳይሆን፣ በ ማህበረሰብ ሕይወት ላይ በሚያመጣው ለውጥ ብቻ ነው!",
-        "english_subtitle": "An educated person's sacred duty is to repay the hands that fed them. True knowledge is not measured by certificates, but by the real change it brings to the community."
+        "amharic": "ያን ጊዜ ወሰንኩ። የተማረ ሰው ትልቁ ዕዳ ለመገበው ማኅበረሰብ ሲሆን ብቻ ነው። ትምህርት ትርጉሙ ለሕዝብ ሲሆን ነው። ቴክኖሎጂ ደግሞ ትርጉሙ ያ ሜዳ ሲጠቀምበት ብቻ ነው።",
+        "english_subtitle": "So I decided. An educated person's true debt is to serve the community that fed them. Technology only has meaning when that field can use it."
       },
       "audio": {
         "music_cue": "cue_epiphany",
-        "ambient_fx": "Subtle atmospheric swell"
+        "ambient_fx": "none"
       },
-      "reasoning": "The moral turning point: articulating the responsibility of educated youth to serve the people."
+      "reasoning": "The moral turning point — the core thesis of the entire film. Spoken with conviction."
     },
     {
       "id": "shot_06",
       "chapter": "Chapter 4: EthioCropAI",
-      "start_sec": 39,
-      "end_sec": 47,
-      "duration_sec": 8,
+      "start_sec": 47,
+      "end_sec": 56,
+      "duration_sec": 9,
       "source_asset": "assets/raw/photo_9_2026-11-25_10-37-01.jpg",
-      "visual_description": "EthioCropAI platform architecture interface displaying Agentic Multimodal Multi-RAG and YOLOv8 wheat rust scan.",
-      "camera_motion": "Slow zoom into the Diagnostic Scan header and model accuracy metrics.",
+      "visual_description": "EthioCropAI platform interface displaying Agentic Multimodal Multi-RAG architecture.",
+      "camera_motion": "Smooth zoom-in revealing the platform name and AI architecture overview.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ያንን ውለታ ለመክፈል ብየ EthioCropAIን ፈጠርኩ። የሰው ሠራሽ አስተውሎትን ከዘመናዊ አግሮኖሚ ጋር በማስተሳሰር ለገበሬው አጋዥ እንዲሆን አደረግኩ።",
-        "english_subtitle": "To honor that debt, I built EthioCropAI—bridging cutting-edge artificial intelligence with agronomic science to empower our farmers."
+        "amharic": "ያ ቃልኪዳን ወደ ተጨባጭ ሥራ ቀየርኩት። EthioCropAI ፈጠርኩ። ሰው ሠራሽ አስተውሎትን ከዘመናዊ አግሮኖሚ ጋር አስተሳስሬ፣ ለኢትዮጵያ ገበሬ አንድ አጋዥ ፈጠርኩ።",
+        "english_subtitle": "I turned that promise into real work. I built EthioCropAI — combining artificial intelligence with agronomy to create a companion for Ethiopian farmers."
       },
       "audio": {
         "music_cue": "cue_innovation",
-        "ambient_fx": "Digital processing chime"
+        "ambient_fx": "none"
       },
-      "reasoning": "Presents the concrete engineering innovation built directly to address the problem."
+      "reasoning": "First reveal of EthioCropAI — spoken as a proud builder, not an advertisement."
     },
     {
       "id": "shot_07",
       "chapter": "Chapter 4: EthioCropAI",
-      "start_sec": 47,
-      "end_sec": 56,
+      "start_sec": 56,
+      "end_sec": 65,
       "duration_sec": 9,
       "source_asset": "assets/raw/photo_8_2026-11-25_10-37-01.jpg",
-      "visual_description": "EthioCropAI diagnostic scan of diseased leaf with Early Blight spots and real-time treatment synthesis.",
-      "camera_motion": "Smooth push-in towards the leaf photograph and treatment prompt box.",
+      "visual_description": "EthioCropAI leaf disease diagnostic scan with Early Blight detection and treatment synthesis.",
+      "camera_motion": "Smooth push-in towards leaf scan and treatment recommendation area.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ገበሬው በስልኩ ቅጠሉን ፎቶ አንስቶ በሽታውን ወዲያውኑ እንዲለይ እና የደከመበት ሰብል ከእጁ እንዳይወጣ እያማከረ በ ራሱ በቋንቋው ተግባራዊ መፍትሔ ይሰጠዋል።",
-        "english_subtitle": "By scanning a single leaf, farmers instantly detect crop diseases on their phones, receiving actionable treatments and recommendations  in their own language before harvests are lost."
+        "amharic": "ስልክ ብቻ ይዞ ቅጠሉን ፎቶ ማንሳት ብቻ ነው። ስርዓቱ ደዋሉን ያውቀዋል፣ ሕክምናውን ያሳያል፣ ሁሉን በቋንቋቸው ይናገራቸዋል። ሰብሉ ሳያልፍ።",
+        "english_subtitle": "Take one photo of a leaf on your phone. The system identifies the disease, prescribes treatment, and speaks to them in their own language — before the harvest is lost."
       },
       "audio": {
         "music_cue": "cue_innovation",
-        "ambient_fx": "Subtle UI scan sound"
+        "ambient_fx": "none"
       },
-      "reasoning": "Demonstrates practical, life-saving utility for smallholders facing crop failure."
+      "reasoning": "Concrete demo of utility — simple, human, urgent. No jargon."
     },
     {
       "id": "shot_08",
       "chapter": "Chapter 4: EthioCropAI",
-      "start_sec": 56,
-      "end_sec": 64,
+      "start_sec": 65,
+      "end_sec": 73,
       "duration_sec": 8,
       "source_asset": "assets/raw/photo_6_2026-11-25_10-37-01.jpg",
-      "visual_description": "Farmer Command Center dashboard showing live telemetry from Mekelle, SoilGrids composition (N, P, K, pH 6.5).",
-      "camera_motion": "Slow horizontal pan across soil nutrient metrics and environmental sync.",
+      "visual_description": "Farmer Command Center dashboard — SoilGrids telemetry, soil nutrients N/P/K, Mekelle weather.",
+      "camera_motion": "Slow horizontal pan revealing soil science metrics across the dashboard.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "የአፈሩን ጤና እና የሳይንስ መረጃዎችን በማጣመር፤ የትናንት ባህላዊ ድካምን በዛሬው AI ቴክኖሎጂ ለመደገፍ ቆርጬ ተነሳሁ።",
-        "english_subtitle": "By combining soil science with live telemetry, I anchor yesterday's traditional sweat with today's AI technology."
+        "amharic": "የአፈሩን ጤና ከሳይንሱ ጋር አጣምሬ፣ ትናንት ያ ባህላዊ ድካም ዛሬ የ AI ጥበብ ማስፈጸሚያ ሆኖ አገለገለ።",
+        "english_subtitle": "Combining soil science with satellite data, yesterday's traditional knowledge becomes the foundation for today's AI-driven precision farming."
       },
       "audio": {
         "music_cue": "cue_innovation",
-        "ambient_fx": "Low electronic resonance"
+        "ambient_fx": "none"
       },
-      "reasoning": "Shows comprehensive data grounding beyond simple image classification."
+      "reasoning": "Bridges tradition and technology visually and narratively."
     },
     {
       "id": "shot_09",
       "chapter": "Chapter 5: Back to the Field",
-      "start_sec": 64,
-      "end_sec": 74,
+      "start_sec": 73,
+      "end_sec": 83,
       "duration_sec": 10,
       "source_asset": "assets/raw/photo_5_2026-11-25_10-37-01.jpg",
-      "visual_description": "The engineer back in the green agricultural field, carefully holding and inspecting a crop leaf with his hands under natural sunlight.",
-      "camera_motion": "Slow cinematic push-in on the hands touching the leaf and the determined expression.",
+      "visual_description": "Engineer in the green field, hands holding a crop leaf under natural sunlight — full circle.",
+      "camera_motion": "Slow emotional push-in on the hands holding the leaf and the face of determination.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "መነሻየ ከእርሻ ነው። የ AI ቴክኖሎጂም ተምሪያለው ። አሁን ደግሞ በዕውቀት ታጥቄ፣ ላሳደገኝ መሬትና ማኅበረሰብ ካሳ ልከፍል ወደ ቀዬዬ ተመልሻለሁ።",
-        "english_subtitle": "I came from the field. I studied AI. And now, armed with knowledge, I return to repay my debt to the soil and community that raised me."
+        "amharic": "አሁን ወደ ቀዬዬ ተመልሻለሁ። ያ ሜዳ አሳደገኝ። ያ እጆች ደከሙልኝ። አሁን ደግሞ ያ ሁሉ ዕዳ ለመመለስ፣ በዕውቀት ታጥቄ፣ ሜዳው ላይ ቆሜያለሁ።",
+        "english_subtitle": "Now I return. That field raised me. Those hands worked for me. And now, armed with knowledge, I stand back in that field — to repay every debt."
       },
       "audio": {
         "music_cue": "cue_return",
-        "ambient_fx": "Gentle wind through sorghum stalks, highland birds"
+        "ambient_fx": "none"
       },
-      "reasoning": "The emotional and narrative climax: physical return to the field armed with solutions."
+      "reasoning": "Emotional climax and full-circle visual. The most personal moment in the film."
     },
     {
       "id": "shot_10",
-      "chapter": "Chapter 5: Back to the Field & Disclosure",
-      "start_sec": 74,
-      "end_sec": 82,
-      "duration_sec": 8,
+      "chapter": "Chapter 5: Back to the Field",
+      "start_sec": 83,
+      "end_sec": 90,
+      "duration_sec": 7,
       "source_asset": "assets/raw/photo_1_2026-11-25_10-37-01.jpg",
-      "visual_description": "Standing tall in the green crop field gazing toward the horizon and mountains, followed by a 3-second AI Disclosure card.",
-      "camera_motion": "Slow gentle pull-back towards the mountains, then smooth fade to black end card.",
+      "visual_description": "Standing tall in the crop field, gazing toward the mountains — final triumphant image.",
+      "camera_motion": "Slow gentle pull-back toward the horizon and mountains, then fade to black.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ምክንያቱም እውነተኛ ቴክኖሎጂ ትርጉም የሚኖረው፤ እኛን የሚመግቡትን እጆች ማገልገል ሲችል ብቻ ነውና።",
-        "english_subtitle": "Because technology only finds its true meaning when it serves the hands that feed us."
+        "amharic": "ምክንያቱም ቴክኖሎጂ ፍቺ የሚኖረው፣ የሚመግቡንን እጆች ሲያገለግል ብቻ ነውና።",
+        "english_subtitle": "Because technology only finds meaning when it serves the hands that feed us."
       },
       "audio": {
         "music_cue": "cue_return",
-        "ambient_fx": "Warm resonant acoustic resolution"
+        "ambient_fx": "none"
       },
-      "reasoning": "Concludes with the core moral thesis, followed by mandatory AI disclosure end card."
+      "reasoning": "Final image — quiet, triumphant, then fade to black and AI disclosure card."
     }
   ],
   "music_cues": [
     {
       "cue_id": "cue_roots",
       "start_sec": 0,
-      "end_sec": 16,
+      "end_sec": 20,
       "mood": "Contemplative, earthy, traditional highland nostalgia",
       "instruments": "Masenqo, washint flute, gentle acoustic krar guitar",
       "ducking": true
     },
     {
       "cue_id": "cue_journey",
-      "start_sec": 16,
-      "end_sec": 31,
+      "start_sec": 20,
+      "end_sec": 38,
       "mood": "Curious, ascending, intellectual momentum",
       "instruments": "Warm synth pad, acoustic piano, subtle polyrhythm",
       "ducking": true
     },
     {
       "cue_id": "cue_epiphany",
-      "start_sec": 31,
-      "end_sec": 39,
+      "start_sec": 38,
+      "end_sec": 47,
       "mood": "Solemn, resonant, reflective realization",
       "instruments": "Cello, deep bass, gentle washint motif",
       "ducking": true
     },
     {
       "cue_id": "cue_innovation",
-      "start_sec": 39,
-      "end_sec": 64,
+      "start_sec": 47,
+      "end_sec": 73,
       "mood": "Purposeful, rhythmic, modern yet organic optimism",
       "instruments": "Warm acoustic guitar, pulsing marimba, light strings",
       "ducking": true
     },
     {
       "cue_id": "cue_return",
-      "start_sec": 64,
-      "end_sec": 82,
+      "start_sec": 73,
+      "end_sec": 90,
       "mood": "Triumphant, deeply emotional, harmonious homecoming",
       "instruments": "Full highland acoustic ensemble, warm strings, washint swell, soft resolution",
       "ducking": true
