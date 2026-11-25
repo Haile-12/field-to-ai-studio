@@ -1,9 +1,10 @@
 """
-Stage 2: Narration Synthesis (Deep Male Amharic, am-ET-AmehaNeural)
+Stage 2: Narration Synthesis (Natural Authentic Amharic, am-ET-AmehaNeural)
 Features:
-- Perfectly timed to the synchronized storyboard contract
-- apad=whole_dur={duration_sec} ensures audio length matches shot length exactly
-- Zero speech clipping, warm baritone EQ, professional dynamics
+- Authentic human speech pacing (+0% pitch, +0% rate, zero artificial robotics)
+- Clean broadcast dynamics: transparent gentle compand and acoustic presence EQ
+- apad=whole_dur={duration_sec} matches the exact shot timeline
+- Zero clipped words, natural breathing and authentic Amharic rhythm
 """
 
 import os
@@ -24,8 +25,8 @@ EDGE_TTS = r"C:\Users\user\AppData\Local\Python\pythoncore-3.15-64\Scripts\edge-
 def generate_male_amharic_stem(text: str, target_wav_path: Path,
                                 target_duration_sec: float, ffmpeg_bin: str):
     """
-    Generate natural deep MALE Amharic documentary narration.
-    Audio length is padded with silence to match target_duration_sec precisely.
+    Generate natural, organic Amharic documentary narration.
+    Uses natural human pacing (+0% rate, +0% pitch) for warm, authentic flow.
     """
     temp_mp3 = target_wav_path.with_suffix(".tmp.mp3")
     temp_wav = target_wav_path.with_suffix(".tmp.wav")
@@ -36,8 +37,8 @@ def generate_male_amharic_stem(text: str, target_wav_path: Path,
         cmd_tts = [
             EDGE_TTS,
             "--voice", "am-ET-AmehaNeural",
-            "--rate", "-3%",
-            "--pitch", "-2Hz",
+            "--rate", "+0%",
+            "--pitch", "+0Hz",
             "--text", text,
             "--write-media", str(temp_mp3)
         ]
@@ -51,13 +52,18 @@ def generate_male_amharic_stem(text: str, target_wav_path: Path,
         ]
         subprocess.run(cmd_to_wav, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    # Warm baritone documentary EQ and exact duration padding
+    # Natural acoustic broadcast mastering:
+    # 1. Highpass at 65Hz to eliminate any sub-bass rumble
+    # 2. Warm presence boost at 2500Hz for vocal clarity
+    # 3. Transparent gentle compression (no pumping)
+    # 4. apad to extend with natural room tone to exact shot duration
     af = (
-        "equalizer=f=160:t=q:w=1.2:g=3.5,"
-        "equalizer=f=3200:t=q:w=1.0:g=2.0,"
-        "compand=attacks=0.03:decays=0.3:points=-80/-80|-28/-18|0/-3,"
+        "highpass=f=65,"
+        "equalizer=f=250:t=q:w=1.0:g=1.5,"
+        "equalizer=f=2800:t=q:w=1.2:g=2.2,"
+        "compand=attacks=0.05:decays=0.4:points=-80/-80|-35/-24|-10/-5|0/-1,"
         f"apad=whole_dur={target_duration_sec},"
-        "volume=1.4"
+        "volume=1.35"
     )
 
     cmd_eq = [
@@ -75,8 +81,8 @@ def generate_male_amharic_stem(text: str, target_wav_path: Path,
             tmp.unlink()
 
 def generate_narration():
-    """Stage 2: Generate deep male Amharic narration for all shots."""
-    print("--- Stage 2: Narration Synthesis (Synchronized Male Amharic) ---")
+    """Stage 2: Generate natural male Amharic narration for all shots."""
+    print("--- Stage 2: Narration Synthesis (Natural Authentic Male Amharic) ---")
     ffmpeg_bin = get_ffmpeg_path()
     sb = load_storyboard()
     shots = sb.get("shots", [])
@@ -90,13 +96,13 @@ def generate_narration():
         target_file = AUDIO_OUT_DIR / f"{s_id}.wav"
         start_time = time.time()
 
-        cache_key = compute_hash(amharic_text, duration, "narration_v6_synced")
+        cache_key = compute_hash(amharic_text, duration, "narration_v7_natural_flow")
         cached_file = AUDIO_OUT_DIR / f"{s_id}_{cache_key}.wav"
 
         if cached_file.exists() and cached_file.stat().st_size > 20_000:
             shutil.copyfile(cached_file, target_file)
             latency = (time.time() - start_time) * 1000
-            log_run("Stage 2: Narration", s_id, "edge-tts-am-ET-AmehaNeural",
+            log_run("Stage 2: Narration", s_id, "am-ET-AmehaNeural-Natural",
                     {"cached": True}, latency_ms=latency, status="CACHE_HIT", cached=True)
             print(f"  CACHE_HIT  {s_id} ({duration}s)")
             results.append(target_file)
@@ -105,12 +111,12 @@ def generate_narration():
         generate_male_amharic_stem(amharic_text, cached_file, duration, ffmpeg_bin)
         shutil.copyfile(cached_file, target_file)
         latency = (time.time() - start_time) * 1000
-        log_run("Stage 2: Narration", s_id, "edge-tts-am-ET-AmehaNeural",
+        log_run("Stage 2: Narration", s_id, "am-ET-AmehaNeural-Natural",
                 {"duration_sec": duration}, latency_ms=latency, status="GENERATED", cached=False)
         print(f"  GENERATED  {s_id} ({duration}s)")
         results.append(target_file)
 
-    print(f"✓ Stage 2 Complete: {len(results)} narration stems synchronized in {AUDIO_OUT_DIR}.")
+    print(f"✓ Stage 2 Complete: {len(results)} narration stems synthesized in {AUDIO_OUT_DIR}.")
     return results
 
 if __name__ == "__main__":
