@@ -25,15 +25,16 @@ flowchart TD
 
 ## 2. Stage Contracts & Responsibilities
 
-| Stage | Script | Input Contract | Output Artifacts | Cache Key Strategy |
+| Stage | Script | Technology Contract | Output Artifacts | Cache Key Strategy |
 | :--- | :--- | :--- | :--- | :--- |
-| **00. Validation** | `validator.py` | `storyboard.json` + `schema/` | Exit 0 or validation report | N/A (Fast static check) |
-| **01. Script** | `01_script_storyboard.py` | `storyboard.json` | Parsed shot manifest & metadata | SHA256 of `storyboard.json` |
-| **02. Narration** | `02_narration.py` | Shot narration lines & speech parameters | `outputs/audio/shot_XX.wav` & `narration_full.wav` | MD5(`shot.amharic` + `voice_model` + `speed`) |
-| **03. Keyframes** | `03_keyframes.py` | `source_asset` + `aspect_ratios` | `outputs/keyframes/shot_XX_9_16.png` & `16_9.png` | MD5(`file_bytes` + `aspect_ratio`) |
-| **04. Motion** | `04_moving_shots.py` | Keyframe image + `camera_motion` + `duration_sec` | `outputs/video/clip_XX_9_16.mp4` & `16_9.mp4` | MD5(`keyframe_hash` + `motion_params` + `duration`) |
-| **05. Music** | `05_music.py` | `music_cues` in storyboard | `outputs/audio/score_soundtrack.wav` | MD5(`music_cues` specification) |
-| **06. Assembly** | `06_assemble.py` | Audio stems, video clips, subtitles, end card | Final 9:16 & 16:9 Master MP4s | Master dependency hash |
+| **00. Validation** | `validator.py` | `storyboard.json` + `schema/` | Exit 0 or schema violation report | N/A (Fast static check) |
+| **01. Script** | `01_script_storyboard.py` | `storyboard.json` + `gemini_service.py` | Parsed shot manifest & metadata | SHA256 of `storyboard.json` |
+| **02. Narration** | `02_narration.py` | Gemini 3.8 Flash TTS / `am-ET-AmehaNeural` | `outputs/audio/shot_XX.wav` & `narration_full.wav` | MD5(`text` + `duration` + `voice_engine`) |
+| **03. Keyframes** | `03_keyframes.py` / `flux_keyframes.py` | FLUX.1/2 (Cloudflare) + Pillow Smart Frame | `outputs/keyframes/shot_XX_9_16.png` & `16_9.png` | MD5(`file_bytes` + `aspect` + `framing_v5`) |
+| **04. Motion** | `04_moving_shots.py` / Kaggle Wan 2.2 | Wan 2.2 TI2V-5B (Kaggle) / 2× Oversampled Pan | `outputs/video/clip_XX_9_16.mp4` & `16_9.mp4` | MD5(`keyframe_hash` + `motion` + `duration`) |
+| **05. Music** | `05_music.py` / Kaggle ACE-Step | ACE-Step 1.5 (Kaggle) / Acoustic Score Engine | `outputs/audio/score_soundtrack.wav` | MD5(`music_cues` + `duration`) |
+| **06. Assembly** | `06_assemble.py` | FFmpeg sidechain ducking, \kf subtitles, thumbnails | Final 9:16 & 16:9 MP4s, thumbnails | Master dependency hash |
+| **Showcase** | `app.py` | Hugging Face Gradio Space | Interactive web app for film screening & logs | Live UI state |
 
 ---
 

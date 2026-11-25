@@ -15,6 +15,7 @@ from pathlib import Path
 
 from pipeline.helpers import PROJECT_ROOT, load_storyboard, compute_hash, get_ffmpeg_path
 from pipeline.logger import log_run
+from pipeline.gemini_service import call_gemini_tts
 
 AUDIO_OUT_DIR = PROJECT_ROOT / "outputs" / "audio"
 AUDIO_OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -56,26 +57,29 @@ def generate_male_amharic_stem(text: str, target_wav_path: Path,
     temp_mp3 = target_wav_path.with_suffix(".tmp.mp3")
     temp_wav = target_wav_path.with_suffix(".tmp.wav")
 
-    # Step 1: TTS synthesis — natural pace, slight warmth adjustment
-    cmd_tts = [
-        EDGE_TTS,
-        "--voice", "am-ET-AmehaNeural",
-        "--rate", "-6%",        # slightly slower = documentary gravitas
-        "--pitch", "-4Hz",      # deeper, more authoritative
-        "--text", text,
-        "--write-media", str(temp_mp3)
-    ]
-    subprocess.run(cmd_tts, check=True, timeout=60)
+    # Step 1: Attempt Gemini 3.8 Flash TTS first (as specified in assignment table)
+    gemini_success = call_gemini_tts(text, temp_wav)
+    if not gemini_success:
+        # Fallback to high-fidelity deep male Amharic AmehaNeural
+        cmd_tts = [
+            EDGE_TTS,
+            "--voice", "am-ET-AmehaNeural",
+            "--rate", "-6%",        # slightly slower = documentary gravitas
+            "--pitch", "-4Hz",      # deeper, more authoritative
+            "--text", text,
+            "--write-media", str(temp_mp3)
+        ]
+        subprocess.run(cmd_tts, check=True, timeout=60)
 
-    # Step 2: Convert to mono 48 kHz WAV first so we can measure duration
-    cmd_to_wav = [
-        ffmpeg_bin, "-y",
-        "-i", str(temp_mp3),
-        "-ar", "48000", "-ac", "1",
-        str(temp_wav)
-    ]
-    subprocess.run(cmd_to_wav, check=True,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # Step 2: Convert to mono 48 kHz WAV first so we can measure duration
+        cmd_to_wav = [
+            ffmpeg_bin, "-y",
+            "-i", str(temp_mp3),
+            "-ar", "48000", "-ac", "1",
+            str(temp_wav)
+        ]
+        subprocess.run(cmd_to_wav, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     actual_dur = _get_audio_duration(ffmpeg_bin, temp_wav)
 

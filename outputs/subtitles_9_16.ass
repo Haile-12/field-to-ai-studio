@@ -1,0 +1,24 @@
+[Script Info]
+Title: Heritage Documentary — Enhanced Typewriter Subtitles
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+ScaledBorderAndShadow: yes
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Sub,Arial,44,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,1,0,0,0,100,100,0.5,0,1,3.0,1.5,2,60,60,160,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:10.00,Sub,,0,0,0,,{\fad(200,150)}{\kf28}I {\kf28}was {\kf28}born {\kf28}from {\kf28}this {\kf28}soil. {\kf28}I {\kf28}grew\N{\kf28}up {\kf28}watching {\kf28}my {\kf28}family {\kf28}harvest {\kf28}what\N{\kf28}their {\kf28}bare {\kf28}hands {\kf28}planted. {\kf28}That\N{\kf28}field, {\kf28}that {\kf28}rain, {\kf28}that {\kf28}land {\kf28}— {\kf28}it {\kf28}was\N{\kf28}my {\kf28}first {\kf28}school.
+Dialogue: 0,0:00:10.00,0:00:20.00,Sub,,0,0,0,,{\fad(200,150)}{\kf29}My {\kf29}father {\kf29}taught {\kf29}me: {\kf29}without {\kf29}roots,\N{\kf29}there {\kf29}is {\kf29}no {\kf29}future. {\kf29}With {\kf29}only {\kf29}love\N{\kf29}and {\kf29}no {\kf29}modern {\kf29}tools, {\kf29}my {\kf29}family {\kf29}sent\N{\kf29}me {\kf29}to {\kf29}school. {\kf29}That {\kf29}sacrifice {\kf29}I {\kf29}have\N{\kf29}never {\kf29}forgotten.
+Dialogue: 0,0:00:20.00,0:00:29.00,Sub,,0,0,0,,{\fad(200,150)}{\kf36}Their {\kf36}love {\kf36}and {\kf36}sacrifice {\kf36}drove {\kf36}me\N{\kf36}into {\kf36}computer {\kf36}science. {\kf36}I {\kf36}learned {\kf36}to\N{\kf36}code. {\kf36}I {\kf36}entered {\kf36}the {\kf36}deep {\kf36}world {\kf36}of\N{\kf36}Artificial {\kf36}Intelligence.
+Dialogue: 0,0:00:29.00,0:00:38.00,Sub,,0,0,0,,{\fad(200,150)}{\kf27}As {\kf27}algorithms {\kf27}and {\kf27}models {\kf27}made {\kf27}sense\N{\kf27}to {\kf27}me, {\kf27}my {\kf27}mind {\kf27}always {\kf27}travelled\N{\kf27}somewhere {\kf27}else {\kf27}— {\kf27}back {\kf27}home. {\kf27}Back {\kf27}to\N{\kf27}my {\kf27}father's {\kf27}field. {\kf27}Back {\kf27}to {\kf27}those\N{\kf27}tired, {\kf27}working {\kf27}hands.
+Dialogue: 0,0:00:38.00,0:00:47.00,Sub,,0,0,0,,{\fad(200,150)}{\kf29}So {\kf29}I {\kf29}decided. {\kf29}An {\kf29}educated {\kf29}person's\N{\kf29}true {\kf29}debt {\kf29}is {\kf29}to {\kf29}serve {\kf29}the {\kf29}community\N{\kf29}that {\kf29}fed {\kf29}them. {\kf29}Technology {\kf29}only {\kf29}has\N{\kf29}meaning {\kf29}when {\kf29}that {\kf29}field {\kf29}can {\kf29}use {\kf29}it.
+Dialogue: 0,0:00:47.00,0:00:56.00,Sub,,0,0,0,,{\fad(200,150)}{\kf33}I {\kf33}turned {\kf33}that {\kf33}promise {\kf33}into {\kf33}real\N{\kf33}work. {\kf33}I {\kf33}built {\kf33}EthioCropAI {\kf33}—\N{\kf33}combining {\kf33}artificial {\kf33}intelligence\N{\kf33}with {\kf33}agronomy {\kf33}to {\kf33}create {\kf33}a {\kf33}companion\N{\kf33}for {\kf33}Ethiopian {\kf33}farmers.
+Dialogue: 0,0:00:56.00,0:01:05.00,Sub,,0,0,0,,{\fad(200,150)}{\kf25}Take {\kf25}one {\kf25}photo {\kf25}of {\kf25}a {\kf25}leaf {\kf25}on {\kf25}your\N{\kf25}phone. {\kf25}The {\kf25}system {\kf25}identifies {\kf25}the\N{\kf25}disease, {\kf25}prescribes {\kf25}treatment, {\kf25}and\N{\kf25}speaks {\kf25}to {\kf25}them {\kf25}in {\kf25}their {\kf25}own {\kf25}language\N{\kf25}— {\kf25}before {\kf25}the {\kf25}harvest {\kf25}is {\kf25}lost.
+Dialogue: 0,0:01:05.00,0:01:13.00,Sub,,0,0,0,,{\fad(200,150)}{\kf40}Combining {\kf40}soil {\kf40}science {\kf40}with\N{\kf40}satellite {\kf40}data, {\kf40}yesterday's\N{\kf40}traditional {\kf40}knowledge {\kf40}becomes {\kf40}the\N{\kf40}foundation {\kf40}for {\kf40}today's {\kf40}AI-driven\N{\kf40}precision {\kf40}farming.
+Dialogue: 0,0:01:13.00,0:01:23.00,Sub,,0,0,0,,{\fad(200,150)}{\kf30}Now {\kf30}I {\kf30}return. {\kf30}That {\kf30}field {\kf30}raised {\kf30}me.\N{\kf30}Those {\kf30}hands {\kf30}worked {\kf30}for {\kf30}me. {\kf30}And {\kf30}now,\N{\kf30}armed {\kf30}with {\kf30}knowledge, {\kf30}I {\kf30}stand {\kf30}back\N{\kf30}in {\kf30}that {\kf30}field {\kf30}— {\kf30}to {\kf30}repay {\kf30}every {\kf30}debt.
+Dialogue: 0,0:01:23.00,0:01:30.00,Sub,,0,0,0,,{\fad(200,150)}{\kf45}Because {\kf45}technology {\kf45}only {\kf45}finds\N{\kf45}meaning {\kf45}when {\kf45}it {\kf45}serves {\kf45}the {\kf45}hands\N{\kf45}that {\kf45}feed {\kf45}us.

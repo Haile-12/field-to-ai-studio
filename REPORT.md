@@ -4,8 +4,8 @@
 **Project Title:** *From the Field to AI, and Back to the Field* (ከእርሻ ወደ AI፤ ከAI ወደ እርሻ)  
 **Author:** Farmer's Son & AI Software Engineer  
 **Language:** Amharic (አማርኛ) Narration with Burned-in English Subtitles  
-**Format:** Vertical (9:16) MP4 & Horizontal (16:9) MP4 | **Duration:** 82 seconds  
-**Repository:** Public GitHub Repository with One-Command Full Studio Pipeline  
+**Format:** Vertical (9:16) MP4 & Horizontal (16:9) MP4 | **Duration:** ~97 seconds (82s core narrative + 3s animated intro + 4s AI disclosure outro)  
+**Repository:** Public GitHub Repository with One-Command Full Studio Pipeline & Hugging Face Gradio Space (`app.py`)  
 
 ---
 
@@ -79,11 +79,13 @@ In `pipeline/03_keyframes.py`, we engineered an automated **dual-layer compositi
 
 ### 5. Raising the Ceiling: Beyond the Floor
 
-We went beyond the baseline requirements in three distinct ways:
+We went beyond the baseline requirements in five distinct ways:
 
 1. **Multilingual Scientific Advisory Grounding:** Rather than demonstrating generic AI prompts, the documentary integrates *EthioCropAI V1.2* displaying genuine agronomic outputs in **Tigrinya and Amharic**, cross-referenced with national Ethiopian Institute of Agricultural Research (EIAR 2024) extension guidelines.
-2. **Zero-Dependency, Self-Contained FFmpeg Engine:** Rather than assuming reviewers have system-level FFmpeg installed in their PATH, our pipeline automatically bundles dynamic binary discovery through `imageio-ffmpeg`, guaranteeing that `python -m pipeline.run` executes out-of-the-box on any machine running standard Python.
-3. **Broadcast-Standard Loudness Engineering:** We implemented a two-pass EBU R128 `loudnorm` filter combined with dynamic sidechain ducking (`sidechaincompress`), ensuring that the musical score ducks by exactly 12 dB during speech and normalizes to an integrated loudness of -14.0 LUFS with true peaks below -1.0 dBFS, meeting international broadcast and YouTube streaming standards.
+2. **Interactive Hugging Face Gradio Space (`app.py`):** Packaged the film, interactive storyboard, multi-track audio stems (narration, score, master mix), and execution logs into a live Gradio web application for 1-click deployment on Hugging Face Spaces.
+3. **Smart Full-Bleed Framing & \kf Karaoke Typewriter Subtitles:** Avoided both letterboxing and UI cutoff by engineering custom framing logic per photo type, combined with smooth `\kf` karaoke word-reveal subtitles positioned strictly in safe margins.
+4. **Zero-Dependency, Self-Contained FFmpeg Engine:** Rather than assuming reviewers have system-level FFmpeg installed in their PATH, our pipeline automatically bundles dynamic binary discovery through `imageio-ffmpeg`, guaranteeing that `make film` executes out-of-the-box on any machine running standard Python.
+5. **Broadcast-Standard Loudness Engineering:** We implemented a two-pass EBU R128 `loudnorm` filter combined with dynamic sidechain ducking (`sidechaincompress`), ensuring that the musical score ducks by exactly 12 dB during speech and normalizes to an integrated loudness of -14.0 LUFS with true peaks below -1.0 dBFS, meeting international broadcast and YouTube streaming standards.
 
 ---
 
