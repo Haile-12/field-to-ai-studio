@@ -5,8 +5,11 @@
     "narration": "Amharic",
     "subtitles": "English"
   },
-  "target_duration_seconds": 90,
-  "aspect_ratios": ["9:16", "16:9"],
+  "target_duration_seconds": 81,
+  "aspect_ratios": [
+    "9:16",
+    "16:9"
+  ],
   "character": {
     "identity": "Farmer's son and AI software engineer (personal authentic self)",
     "representation": "Authentic personal photographs only; no synthetic character"
@@ -15,16 +18,16 @@
     {
       "id": "shot_01",
       "chapter": "Chapter 1: The Roots",
-      "start_sec": 0,
-      "end_sec": 10,
-      "duration_sec": 10,
+      "start_sec": 0.0,
+      "end_sec": 7.7,
+      "duration_sec": 7.7,
       "source_asset": "assets/raw/photo_3_2026-11-25_10-37-01.jpg",
       "visual_description": "Sweeping highland valley with terraced green fields, winding riverbed, and distant morning mountains.",
       "camera_motion": "Slow drone-like push-in and downward tilt across terraced fields.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ከዚህ አፈር ነው የተወለድኩ። ቤተሰቦቼ ምርቃቸውን ሲያነሱ ሳይ ዓይኖቼ ሲከፈቱ ነው ያደኩ። ያ ሜዳ፣ ያ ደን፣ ያ ሰሞ ዝናብ — ያ ሁሉ ትምህርት ቤቴ ነበር።",
-        "english_subtitle": "I was born from this soil. I grew up watching my family harvest what their bare hands planted. That field, that rain, that land — it was my first school."
+        "amharic": "ከዚህ አፈር ነው የተወለድኩ። ቤተሰቦቼ በላባቸው ወዝ ሲያሳድጉኝ፣ ያ ሜዳና ያ እርሻ የመጀመሪያ ትምህርት ቤቴ ነበር።",
+        "english_subtitle": "I was born from this soil. As my family raised me with the sweat of their brow, that field was my very first school."
       },
       "audio": {
         "music_cue": "cue_roots",
@@ -35,16 +38,16 @@
     {
       "id": "shot_02",
       "chapter": "Chapter 1: The Roots",
-      "start_sec": 10,
-      "end_sec": 20,
-      "duration_sec": 10,
+      "start_sec": 7.7,
+      "end_sec": 16.7,
+      "duration_sec": 9.0,
       "source_asset": "assets/raw/photo_4_2026-11-25_10-37-01.jpg",
       "visual_description": "Village settlement with terraced hillsides, prominent ancient acacia tree, and rural footpaths.",
       "camera_motion": "Slow horizontal pan revealing village dwellings and ridge trails.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "አባቴ ሁልጊዜ ያስተምረኝ ነበር — ኋላ ካልጠበቅህ የፊቱ የለህም። ምንም ዘመናዊ መሣሪያ ሳይኖራቸው ቤተሰቦቼ ያስጠናኝ ያ ፍቅር ወደ ትምህርት ቤት ላኩኝ። ያ መስዋዕትነት ዛሬ ድረስ ጥዬው አላውቅም።",
-        "english_subtitle": "My father taught me: without roots, there is no future. With only love and no modern tools, my family sent me to school. That sacrifice I have never forgotten."
+        "amharic": "አባቴ ሁልጊዜ፤ «ኋላ ከሌለ የለም የፊቱ» ይለኝ ነበር። ምንም ዘመናዊ መሣሪያ ሳይኖራቸው፣ ለኔ ብለው የከፈሉትን መስዋዕትነት አልረሳውም።",
+        "english_subtitle": "My father always told me: 'Without the past, there is no future.' With no modern machinery, I never forget the sacrifices they made for me."
       },
       "audio": {
         "music_cue": "cue_roots",
@@ -55,16 +58,16 @@
     {
       "id": "shot_03",
       "chapter": "Chapter 2: The Journey",
-      "start_sec": 20,
-      "end_sec": 29,
-      "duration_sec": 9,
+      "start_sec": 16.7,
+      "end_sec": 24.8,
+      "duration_sec": 8.1,
       "source_asset": "assets/raw/photo_2025-12-05_18-40-38 (2).jpg",
       "visual_description": "High-angle perspective of developer seated at workspace, laptop screen displaying code.",
       "camera_motion": "Slow controlled zoom-in towards the laptop display.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ያ ድካምና ፍቅር ወደ ኮምፒውተር ሳይንስ ዓለም አደረሰኝ። ኮዲንግ ተማርኩ። ወደ ሰው ሠራሽ አስተውሎት ጥልቅ ዓለምም ተቀላቀልኩ።",
-        "english_subtitle": "Their love and sacrifice drove me into computer science. I learned to code. I entered the deep world of Artificial Intelligence."
+        "amharic": "ያ መስዋዕትነት ወደ ኮምፒውተር ሳይንስ ዓለም አደረሰኝ። ኮዲንግ ተማርኩ፤ ወደ ሰው ሠራሽ አስተውሎት (AI) ጥልቀትም ገባሁ።",
+        "english_subtitle": "That sacrifice propelled me into computer science. I learned to code and delved deep into artificial intelligence."
       },
       "audio": {
         "music_cue": "cue_journey",
@@ -75,16 +78,16 @@
     {
       "id": "shot_04",
       "chapter": "Chapter 2: The Journey",
-      "start_sec": 29,
-      "end_sec": 38,
-      "duration_sec": 9,
+      "start_sec": 24.8,
+      "end_sec": 32.7,
+      "duration_sec": 7.9,
       "source_asset": "assets/raw/photo_2025-12-05_18-40-38.jpg",
       "visual_description": "Documentary profile of developer coding at desk, natural window light illuminating the focus.",
       "camera_motion": "Slow intimate push-in on subject in deep concentration at the window.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ውስብስብ አልጎሪዝምና የሞዴሎች ሒሳብ ሲገባኝ፤ አዕምሮዬ ወደ ሌላ ቦታ ሄደ — ወደ ቤት። ወደ አባቴ ሜዳ። ወደ ያ የደከሙ እጆች።",
-        "english_subtitle": "As algorithms and models made sense to me, my mind always travelled somewhere else — back home. Back to my father's field. Back to those tired, working hands."
+        "amharic": "ውስብስብ አልጎሪዝሞችን ስገነባ፤ አዕምሮዬ ወደ አንድ እውነት ተመለሰ — ወደ አባቴ ሜዳና ወደ ያሳደጉኝ እጆች።",
+        "english_subtitle": "As I built complex algorithms, my mind returned to one truth: my father's field and the hands that fed me."
       },
       "audio": {
         "music_cue": "cue_journey",
@@ -95,16 +98,16 @@
     {
       "id": "shot_05",
       "chapter": "Chapter 3: The Transformation",
-      "start_sec": 38,
-      "end_sec": 47,
-      "duration_sec": 9,
+      "start_sec": 32.7,
+      "end_sec": 41.6,
+      "duration_sec": 8.9,
       "source_asset": "assets/raw/photo_2_2026-11-25_10-37-01.jpg",
       "visual_description": "Dual-monitor developer workstation with code and research on screens.",
       "camera_motion": "Gentle pull-back revealing full dual-screen setup, then settle.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ያን ጊዜ ወሰንኩ። የተማረ ሰው ትልቁ ዕዳ ለመገበው ማኅበረሰብ ሲሆን ብቻ ነው። ትምህርት ትርጉሙ ለሕዝብ ሲሆን ነው። ቴክኖሎጂ ደግሞ ትርጉሙ ያ ሜዳ ሲጠቀምበት ብቻ ነው።",
-        "english_subtitle": "So I decided. An educated person's true debt is to serve the community that fed them. Technology only has meaning when that field can use it."
+        "amharic": "የተማረ ሰው ትልቁ ዕዳ፤ ለመገበው ማኅበረሰብ ውለታ መመለስ ነው። እውነተኛ ዕውቀት የሚለካው በሕዝብ ሕይወት ላይ በሚያመጣው ለውጥ ብቻ ነው!",
+        "english_subtitle": "An educated person's highest debt is to repay the hands that fed them. True knowledge is measured only by the real change it brings to the community."
       },
       "audio": {
         "music_cue": "cue_epiphany",
@@ -115,16 +118,16 @@
     {
       "id": "shot_06",
       "chapter": "Chapter 4: EthioCropAI",
-      "start_sec": 47,
-      "end_sec": 56,
-      "duration_sec": 9,
+      "start_sec": 41.6,
+      "end_sec": 50.5,
+      "duration_sec": 8.9,
       "source_asset": "assets/raw/photo_9_2026-11-25_10-37-01.jpg",
       "visual_description": "EthioCropAI platform interface displaying Agentic Multimodal Multi-RAG architecture.",
       "camera_motion": "Smooth zoom-in revealing the platform name and AI architecture overview.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ያ ቃልኪዳን ወደ ተጨባጭ ሥራ ቀየርኩት። EthioCropAI ፈጠርኩ። ሰው ሠራሽ አስተውሎትን ከዘመናዊ አግሮኖሚ ጋር አስተሳስሬ፣ ለኢትዮጵያ ገበሬ አንድ አጋዥ ፈጠርኩ።",
-        "english_subtitle": "I turned that promise into real work. I built EthioCropAI — combining artificial intelligence with agronomy to create a companion for Ethiopian farmers."
+        "amharic": "ያንን ውለታ ለመክፈል EthioCropAI ፈጠርኩ። የሰው ሠራሽ አስተውሎትን ከአግሮኖሚ ጋር በማስተሳሰር ለገበሬው አጋዥ እንዲሆን አደረግኩ።",
+        "english_subtitle": "To honor that debt, I built EthioCropAI—bridging artificial intelligence with agronomy to empower our farmers."
       },
       "audio": {
         "music_cue": "cue_innovation",
@@ -135,16 +138,16 @@
     {
       "id": "shot_07",
       "chapter": "Chapter 4: EthioCropAI",
-      "start_sec": 56,
-      "end_sec": 65,
-      "duration_sec": 9,
+      "start_sec": 50.5,
+      "end_sec": 58.4,
+      "duration_sec": 7.9,
       "source_asset": "assets/raw/photo_8_2026-11-25_10-37-01.jpg",
       "visual_description": "EthioCropAI leaf disease diagnostic scan with Early Blight detection and treatment synthesis.",
       "camera_motion": "Smooth push-in towards leaf scan and treatment recommendation area.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ስልክ ብቻ ይዞ ቅጠሉን ፎቶ ማንሳት ብቻ ነው። ስርዓቱ ደዋሉን ያውቀዋል፣ ሕክምናውን ያሳያል፣ ሁሉን በቋንቋቸው ይናገራቸዋል። ሰብሉ ሳያልፍ።",
-        "english_subtitle": "Take one photo of a leaf on your phone. The system identifies the disease, prescribes treatment, and speaks to them in their own language — before the harvest is lost."
+        "amharic": "ገበሬው በስልኩ ቅጠሉን ፎቶ ሲያነሳ፤ ስርዓቱ በሽታውን ወዲያውኑ ለይቶ በራሱ ቋንቋ ተግባራዊ መፍትሔ ይሰጠዋል።",
+        "english_subtitle": "By scanning a leaf with a phone, the system instantly identifies diseases and delivers actionable remedies in the farmer's own language."
       },
       "audio": {
         "music_cue": "cue_innovation",
@@ -155,16 +158,16 @@
     {
       "id": "shot_08",
       "chapter": "Chapter 4: EthioCropAI",
-      "start_sec": 65,
-      "end_sec": 73,
-      "duration_sec": 8,
+      "start_sec": 58.4,
+      "end_sec": 66.3,
+      "duration_sec": 7.9,
       "source_asset": "assets/raw/photo_6_2026-11-25_10-37-01.jpg",
       "visual_description": "Farmer Command Center dashboard — SoilGrids telemetry, soil nutrients N/P/K, Mekelle weather.",
       "camera_motion": "Slow horizontal pan revealing soil science metrics across the dashboard.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "የአፈሩን ጤና ከሳይንሱ ጋር አጣምሬ፣ ትናንት ያ ባህላዊ ድካም ዛሬ የ AI ጥበብ ማስፈጸሚያ ሆኖ አገለገለ።",
-        "english_subtitle": "Combining soil science with satellite data, yesterday's traditional knowledge becomes the foundation for today's AI-driven precision farming."
+        "amharic": "የአፈሩን ጤናና የሳተላይት መረጃዎችን በማጣመር፤ የትናንት ባህላዊ ድካምን በዛሬው AI ቴክኖሎጂ አጠናከርኩት።",
+        "english_subtitle": "By combining soil science with satellite data, I reinforce yesterday's traditional sweat with today's AI technology."
       },
       "audio": {
         "music_cue": "cue_innovation",
@@ -175,16 +178,16 @@
     {
       "id": "shot_09",
       "chapter": "Chapter 5: Back to the Field",
-      "start_sec": 73,
-      "end_sec": 83,
-      "duration_sec": 10,
+      "start_sec": 66.3,
+      "end_sec": 74.4,
+      "duration_sec": 8.1,
       "source_asset": "assets/raw/photo_5_2026-11-25_10-37-01.jpg",
       "visual_description": "Engineer in the green field, hands holding a crop leaf under natural sunlight — full circle.",
       "camera_motion": "Slow emotional push-in on the hands holding the leaf and the face of determination.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "አሁን ወደ ቀዬዬ ተመልሻለሁ። ያ ሜዳ አሳደገኝ። ያ እጆች ደከሙልኝ። አሁን ደግሞ ያ ሁሉ ዕዳ ለመመለስ፣ በዕውቀት ታጥቄ፣ ሜዳው ላይ ቆሜያለሁ።",
-        "english_subtitle": "Now I return. That field raised me. Those hands worked for me. And now, armed with knowledge, I stand back in that field — to repay every debt."
+        "amharic": "አሁን በዕውቀት ታጥቄ ወደ ቀዬዬ ተመልሻለሁ። ላሳደገኝ መሬትና ማኅበረሰብ ካሳ ልከፍል፣ ዛሬ በሜዳው ላይ ቆሜያለሁ።",
+        "english_subtitle": "Now, armed with knowledge, I return home. To repay the soil and community that nurtured me, I stand once again in the field."
       },
       "audio": {
         "music_cue": "cue_return",
@@ -195,16 +198,16 @@
     {
       "id": "shot_10",
       "chapter": "Chapter 5: Back to the Field",
-      "start_sec": 83,
-      "end_sec": 90,
-      "duration_sec": 7,
+      "start_sec": 74.4,
+      "end_sec": 81.2,
+      "duration_sec": 6.8,
       "source_asset": "assets/raw/photo_1_2026-11-25_10-37-01.jpg",
       "visual_description": "Standing tall in the crop field, gazing toward the mountains — final triumphant image.",
       "camera_motion": "Slow gentle pull-back toward the horizon and mountains, then fade to black.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ምክንያቱም ቴክኖሎጂ ፍቺ የሚኖረው፣ የሚመግቡንን እጆች ሲያገለግል ብቻ ነውና።",
-        "english_subtitle": "Because technology only finds meaning when it serves the hands that feed us."
+        "amharic": "ምክንያቱም እውነተኛ ቴክኖሎጂ ትርጉም የሚኖረው፤ የሚመግቡንን እጆች ማገልገል ሲችል ብቻ ነውና።",
+        "english_subtitle": "Because true technology only finds its meaning when it serves the hands that feed us."
       },
       "audio": {
         "music_cue": "cue_return",
