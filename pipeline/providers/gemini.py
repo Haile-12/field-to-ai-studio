@@ -76,8 +76,14 @@ def generate_text(
     raise RuntimeError(last_err)
 
 
-def synthesize_tts(settings: Settings, text: str, output_wav_path: Path, shot_id: str) -> None:
-    """Synthesize narration audio via Gemini Flash TTS (24 kHz 16-bit PCM -> WAV)."""
+def synthesize_tts(
+    settings: Settings,
+    text: str,
+    output_wav_path: Path,
+    shot_id: str,
+    is_unified: bool = False,
+) -> str:
+    """Synthesize pure-Amharic narration audio via Gemini Flash TTS (24 kHz 16-bit PCM -> WAV)."""
     if not settings.has_gemini:
         raise RuntimeError("GEMINI_API_KEY is not set in .env.")
 
@@ -86,8 +92,14 @@ def synthesize_tts(settings: Settings, text: str, output_wav_path: Path, shot_id
         models_to_try.append(settings.gemini_tts_fallback_model)
 
     voice = settings.gemini_tts_voice
+    instruction = (
+        "Speak purely in natural, authentic Ethiopian Amharic (native Addis Ababa documentary narrator pronunciation) "
+        "with zero English words, zero foreign accent, and zero background noise. "
+        "Deliver this like a heartfelt, inspiring Ethiopian documentary storyteller at a crisp, engaging pace "
+        "(under 86 seconds total) with clear syllable articulation and a clean 0.35-second pause between paragraphs:\n\n"
+    )
     payload = {
-        "contents": [{"parts": [{"text": f"Read naturally in a warm documentary voice:\n{text}"}]}],
+        "contents": [{"parts": [{"text": instruction + text}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {
@@ -105,11 +117,17 @@ def synthesize_tts(settings: Settings, text: str, output_wav_path: Path, shot_id
         active_model = candidate_model
         url = f"{settings.gemini_base_url}/models/{active_model}:generateContent?key={settings.gemini_api_key}"
         t0 = time.time()
-        resp = _post_with_retry(url, payload, timeout=settings.api_timeout_sec, max_retries=settings.api_max_retries)
+        try:
+            resp = _post_with_retry(url, payload, timeout=max(90, settings.api_timeout_sec), max_retries=settings.api_max_retries)
+        except RuntimeError as exc:
+            latency_ms = (time.time() - t0) * 1000
+            log_run("Stage 2: Narration", shot_id, active_model, {"voice": voice, "unified": is_unified}, latency_ms=latency_ms, status="FAILED")
+            last_err = str(exc)
+            continue
         latency_ms = (time.time() - t0) * 1000
         if resp.status_code == 200:
             break
-        log_run("Stage 2: Narration", shot_id, active_model, {"status_code": resp.status_code, "voice": voice}, latency_ms=latency_ms, status="FAILED")
+        log_run("Stage 2: Narration", shot_id, active_model, {"status_code": resp.status_code, "voice": voice, "unified": is_unified}, latency_ms=latency_ms, status="FAILED")
         last_err = f"Gemini TTS API error ({resp.status_code}) on {active_model}: {resp.text[:300]}"
         if resp.status_code not in (429, 503):
             break
@@ -140,7 +158,8 @@ def synthesize_tts(settings: Settings, text: str, output_wav_path: Path, shot_id
             wf.setframerate(24000)
             wf.writeframes(raw_bytes)
 
-    log_run("Stage 2: Narration", shot_id, model, {"voice": voice, "text_chars": len(text), "mime": mime}, latency_ms=latency_ms, status="GENERATED")
+    log_run("Stage 2: Narration", shot_id, model, {"voice": voice, "text_chars": len(text), "mime": mime, "unified": is_unified}, latency_ms=latency_ms, status="GENERATED")
+    return model
 
 
 def list_available_models(settings: Settings) -> list[str]:
