@@ -13,7 +13,7 @@ pinned: false
 
 Automated pipeline turning `storyboard.json` and personal photos into an 86.43s documentary (`9:16` and `16:9`) with Amharic narration, speech-synced English subtitles, and ducked music.
 
-![The Heritage Short Gradio Studio](assets/docs/studio_ui.jpg)
+![The Heritage Short Gradio Studio](assets/docs/image.png)
 
 ## Stack
 
