@@ -2,19 +2,23 @@
 
 Automated multi-stage video pipeline that turns a JSON storyboard (`storyboard.json`) and personal source assets into an 81.2-second documentary in `9:16` (vertical) and `16:9` (horizontal) formats, narrated in Amharic with speech-synchronized English subtitles, ducked music, and an AI disclosure overlay.
 
+## Studio Showcase (`app.py`)
+
+![The Heritage Short Gradio Studio](assets/docs/studio_ui.jpg)
+
 ## Technology Stack
 
-| Stage | Technology | Environment |
-|---|---|---|
-| Script & storyboard review | Gemini 3.8 Flash / `gemini-flash-lite-latest` | Gemini API |
-| Amharic translation check | `gemini-flash-lite-latest` | Gemini API |
-| Narration | `gemini-3.8-flash-tts` | Gemini API |
-| Keyframes (synthetic scenes) | FLUX.1 schnell / FLUX.2 klein | Cloudflare Workers AI |
-| Keyframe framing (real photos) | Pillow (uncropped ambient fit) | Local Python |
-| Moving shots | Wan 2.2 TI2V-5B / HunyuanVideo 1.5 | Kaggle GPU (`notebooks/wan2-1-i2v-kaggle-video.ipynb`) |
-| Original music | ACE-Step 1.5 | Kaggle / Colab (`notebooks/ace_step_music_kaggle.ipynb`) |
-| Assembly, ducking & export | FFmpeg | Local Windows / Linux |
-| Showcase UI | Gradio | `app.py` / Hugging Face Spaces |
+| Stage                          | Technology                                    | Environment                                              |
+| ------------------------------ | --------------------------------------------- | -------------------------------------------------------- |
+| Script & storyboard review     | Gemini 3.8 Flash / `gemini-flash-lite-latest` | Gemini API                                               |
+| Amharic translation check      | `gemini-flash-lite-latest`                    | Gemini API                                               |
+| Narration                      | `gemini-3.8-flash-tts`                        | Gemini API                                               |
+| Keyframes (synthetic scenes)   | FLUX.1 schnell / FLUX.2 klein                 | Cloudflare Workers AI                                    |
+| Keyframe framing (real photos) | Pillow (uncropped ambient fit)                | Local Python                                             |
+| Moving shots                   | Wan 2.2 TI2V-5B / HunyuanVideo 1.5            | Kaggle GPU (`notebooks/wan2-1-i2v-kaggle-video.ipynb`)   |
+| Original music                 | ACE-Step 1.5                                  | Kaggle / Colab (`notebooks/ace_step_music_kaggle.ipynb`) |
+| Assembly, ducking & export     | FFmpeg                                        | Local Windows / Linux                                    |
+| Showcase UI                    | Gradio                                        | `app.py` / Hugging Face Spaces                           |
 
 ## Prerequisites
 
@@ -98,12 +102,14 @@ python -m pipeline.03_keyframes
 ```
 
 This creates:
+
 - `outputs/audio/shot_01.wav` through `shot_10.wav` (via `gemini-3.8-flash-tts`)
 - `outputs/keyframes/shot_01_9_16.png` through `shot_10_16_9.png`
 
 ### Step 3: Generate Moving Shots & Music on Kaggle GPU
 
 #### A. What to Prepare and Upload
+
 1. Ensure Stage 3 has generated `outputs/keyframes/9_16/shot_01.png`–`shot_10.png` and `outputs/keyframes/16_9/shot_01.png`–`shot_10.png`, then package them into a single zip preserving both folders (`outputs/heritage_keyframes.zip`):
    ```powershell
    python -c "import zipfile, pathlib; zf=zipfile.ZipFile('outputs/heritage_keyframes.zip','w',zipfile.ZIP_DEFLATED); [zf.write(p, f'{r}/{p.name}') for r in ('9_16','16_9') for i in range(1,11) if (p:=pathlib.Path('outputs/keyframes')/r/f'shot_{i:02d}.png').exists()]; zf.close()"
@@ -114,12 +120,15 @@ This creates:
    - Repeat to import `notebooks/ace_step_music_kaggle.ipynb` into a second notebook (no dataset needed for music).
 
 #### B. Kaggle Notebook Settings (Both Notebooks)
+
 In the right-hand **Notebook Settings** panel:
+
 - **Accelerator:** Select **`GPU T4 x2`** (or `P100` for ACE-Step 1.5).
 - **Internet:** Switch **On** (needed for `pip install` and downloading model weights from Hugging Face).
 - **Input Data (Wan 2.2 notebook only):** Click **Add Input -> Datasets -> `heritage-keyframes`** so the images mount at `/kaggle/input/heritage-keyframes`.
 
 #### C. Run and Save Outputs on Kaggle
+
 1. Click **Save Version -> Save & Run All (Commit)** (recommended over interactive run so Kaggle keeps running and saves outputs if your browser disconnects).
 2. **Wan 2.2 (`wan2_1_i2v_kaggle.ipynb`):**
    - Generates 24 fps clips in `/kaggle/working/clips/` named `clip_shot_01_9_16.mp4` … `clip_shot_10_9_16.mp4`.
@@ -129,6 +138,7 @@ In the right-hand **Notebook Settings** panel:
    - Open the **Output** tab, listen to all three, and download your favorite.
 
 #### D. Place Kaggle Outputs Into This Project
+
 1. Copy the downloaded Wan 2.2 MP4 clips into:
    ```text
    outputs/wan2_clips/
@@ -139,7 +149,7 @@ In the right-hand **Notebook Settings** panel:
    outputs/audio/ace_step_score.wav
    ```
 
-*(If you only want to test local assembly before running Kaggle Wan 2.2, set `ALLOW_MOTION_FALLBACK=true` in `.env`.)*
+_(If you only want to test local assembly before running Kaggle Wan 2.2, set `ALLOW_MOTION_FALLBACK=true` in `.env`.)_
 
 ### Step 4: Assemble & Preview in This App
 
@@ -150,6 +160,7 @@ python -m pipeline.run
 ```
 
 Or do it directly inside the Gradio UI:
+
 1. Launch `python app.py` and open the local URL (`http://127.0.0.1:7860`) or the printed `*.gradio.live` public link.
 2. Check the **Kaggle GPU Assets** status card at the top (or click **Refresh Studio Status**) to confirm all `10/10 Wan 2.2` clips and `Score OK` are detected.
 3. Go to **Pipeline Console & Telemetry**, select **`Run Full Pipeline`**, and click **Execute**.
