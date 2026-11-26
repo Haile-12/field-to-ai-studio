@@ -78,10 +78,35 @@ def assemble_film(settings: Settings | None = None) -> bool:
         )
 
         temp_vid = settings.outputs_dir / f"temp_video_{aspect}.mp4"
-        _run_ffmpeg(
-            [ffmpeg_bin, "-y", "-f", "concat", "-safe", "0", "-i", str(concat_vid), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "fast", "-crf", "17", str(temp_vid)],
-            f"concat_video_{aspect}",
-        )
+        clip_paths = [settings.video_dir / f"clip_{s['id']}_{aspect}.mp4" for s in shots]
+        xfade_dur = 0.36
+        if len(clip_paths) > 1:
+            fc_parts = [f"[{idx}:v]settb=AVTB,fps=24[v{idx}]" for idx in range(len(clip_paths))]
+            prev_label = "v0"
+            cum_dur = 0.0
+            for idx in range(len(clip_paths) - 1):
+                cum_dur += float(shots[idx]["duration_sec"])
+                offset = max(0.0, round(cum_dur - (xfade_dur / 2.0), 3))
+                out_label = f"xf{idx}" if idx < len(clip_paths) - 2 else "vout"
+                fc_parts.append(
+                    f"[{prev_label}][v{idx+1}]xfade=transition=fade:duration={xfade_dur}:offset={offset:.3f}[{out_label}]"
+                )
+                prev_label = out_label
+            cmd_vid = [ffmpeg_bin, "-y"]
+            for cp in clip_paths:
+                cmd_vid += ["-i", str(cp)]
+            cmd_vid += [
+                "-filter_complex", ";".join(fc_parts),
+                "-map", "[vout]",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "fast", "-crf", "15",
+                str(temp_vid),
+            ]
+            _run_ffmpeg(cmd_vid, f"xfade_video_{aspect}")
+        else:
+            _run_ffmpeg(
+                [ffmpeg_bin, "-y", "-f", "concat", "-safe", "0", "-i", str(concat_vid), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "fast", "-crf", "15", str(temp_vid)],
+                f"concat_video_{aspect}",
+            )
 
         ass_target = ass_9_16 if aspect == "9_16" else ass_16_9
         ass_esc = str(ass_target.as_posix()).replace(":", "\\:")
