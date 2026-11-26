@@ -14,4 +14,5 @@ env/
 
 # Generated pipeline artifacts
 outputs/
+space_static/
 *.tmp.*

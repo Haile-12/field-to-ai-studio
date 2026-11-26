@@ -21,4 +21,4 @@ showcase:
 	$(PYTHON) app.py
 
 clean:
-	$(PYTHON) -c "import shutil, pathlib; shutil.rmtree('outputs', ignore_errors=True); pathlib.Path('runs.jsonl').unlink(missing_ok=True)"
+	$(PYTHON) -m pipeline.clean

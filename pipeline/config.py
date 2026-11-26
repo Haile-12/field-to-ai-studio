@@ -54,6 +54,7 @@ class Settings:
 
     allow_tts_fallback: bool
     allow_motion_fallback: bool
+    allow_music_fallback: bool
 
     @property
     def has_gemini(self) -> bool:
@@ -96,4 +97,5 @@ def load_settings() -> Settings:
         gradio_share=_as_bool(os.getenv("GRADIO_SHARE", "true"), True),
         allow_tts_fallback=_as_bool(os.getenv("ALLOW_TTS_FALLBACK", "false")),
         allow_motion_fallback=_as_bool(os.getenv("ALLOW_MOTION_FALLBACK", "false")),
+        allow_music_fallback=_as_bool(os.getenv("ALLOW_MUSIC_FALLBACK", "false")),
     )
