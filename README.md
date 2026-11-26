@@ -1,14 +1,3 @@
----
-title: The Heritage Short Studio
-emoji: 🌱
-colorFrom: green
-colorTo: yellow
-sdk: gradio
-sdk_version: 6.32.0
-app_file: app.py
-pinned: false
----
-
 # The Heritage Short: From the Field to AI, and Back to the Field
 
 Automated pipeline turning `storyboard.json` and personal photos into an 86.43s documentary (`9:16` and `16:9`) with Amharic narration, speech-synced English subtitles, and ducked music.
