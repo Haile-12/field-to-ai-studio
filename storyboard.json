@@ -5,7 +5,7 @@
     "narration": "Amharic",
     "subtitles": "English"
   },
-  "target_duration_seconds": 81,
+  "target_duration_seconds": 81.21,
   "aspect_ratios": [
     "9:16",
     "16:9"
@@ -19,14 +19,14 @@
       "id": "shot_01",
       "chapter": "Chapter 1: The Roots",
       "start_sec": 0.0,
-      "end_sec": 7.7,
-      "duration_sec": 7.7,
+      "end_sec": 10.125,
+      "duration_sec": 10.125,
       "source_asset": "assets/raw/photo_3_2026-11-25_10-37-01.jpg",
       "visual_description": "Sweeping highland valley with terraced green fields, winding riverbed, and distant morning mountains.",
       "camera_motion": "Slow drone-like push-in and downward tilt across terraced fields.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "የኔ ሂዎት ከዚች ትንሽየዋ መንደር ይጀምራል። ከዚህ አፈር ነው የተወለድኩ። ቤተሰቦቼ በላባቸው ወዝ ሲያሳድጉኝ፣ ያ ሜዳና ያ እርሻ የመጀመሪያ ትምህርት ቤቴ ነበር።",
+        "amharic": "የእኔ ሕይወት ከዚች ትንሽየዋ መንደር ይጀምራል። ከዚህ አፈር ነው የተወለድኩት። ቤተሰቦቼ በላባቸው ወዝ ሲያሳድጉኝ፣ ያ ሜዳና ያ እርሻ የመጀመሪያ ትምህርት ቤቴ ነበር።",
         "english_subtitle": "My life begins in this small village. I was born from this soil. As my family raised me with the sweat of their brow, that field was my very first school."
       },
       "audio": {
@@ -38,15 +38,15 @@
     {
       "id": "shot_02",
       "chapter": "Chapter 1: The Roots",
-      "start_sec": 7.7,
-      "end_sec": 16.7,
-      "duration_sec": 9.0,
+      "start_sec": 10.125,
+      "end_sec": 19.083,
+      "duration_sec": 8.958,
       "source_asset": "assets/raw/photo_4_2026-11-25_10-37-01.jpg",
       "visual_description": "Village settlement with terraced hillsides, prominent ancient acacia tree, and rural footpaths.",
       "camera_motion": "Slow horizontal pan revealing village dwellings and ridge trails.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "አባቴ ሁልጊዜ፤ «ኋላ ከሌለ የለም የፊቱ» ይለኝ ነበር። ምንም ዘመናዊ መሣሪያ ሳይኖራቸው፣ ለኔ ብለው የከፈሉትን መስዋዕትነት አልረሳውም።",
+        "amharic": "አባቴ ሁልጊዜ፣ ኋላ ከሌለ የለም የፊቱ ይለኝ ነበር። ምንም ዘመናዊ መሣሪያ ሳይኖራቸው፣ ለእኔ ብለው የከፈሉትን መስዋዕትነት አልረሳውም።",
         "english_subtitle": "My father always told me: 'Without the past, there is no future.' With no modern machinery, I never forget the sacrifices they made for me."
       },
       "audio": {
@@ -58,15 +58,15 @@
     {
       "id": "shot_03",
       "chapter": "Chapter 2: The Journey",
-      "start_sec": 16.7,
-      "end_sec": 24.8,
-      "duration_sec": 8.1,
+      "start_sec": 19.083,
+      "end_sec": 26.083,
+      "duration_sec": 7.0,
       "source_asset": "assets/raw/photo_2025-12-05_18-40-38 (2).jpg",
       "visual_description": "High-angle perspective of developer seated at workspace, laptop screen displaying code.",
       "camera_motion": "Slow controlled zoom-in towards the laptop display.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ያ መስዋዕትነት ወደ ኮምፒውተር ሳይንስ ዓለም አደረሰኝ። ኮዲንግ ተማርኩ፤ ወደ ሰው ሠራሽ አስተውሎት ጥልቀትም ገባሁ።",
+        "amharic": "ያ መስዋዕትነት ወደ ኮምፒውተር ሳይንስ ዓለም አደረሰኝ። ኮድ መጻፍን ተማርኩ፣ ወደ ሰው ሠራሽ አስተውሎት ጥልቀትም ገባሁ።",
         "english_subtitle": "That sacrifice propelled me into computer science. I learned to code and delved deep into artificial intelligence."
       },
       "audio": {
@@ -78,15 +78,15 @@
     {
       "id": "shot_04",
       "chapter": "Chapter 2: The Journey",
-      "start_sec": 24.8,
-      "end_sec": 32.7,
-      "duration_sec": 7.9,
+      "start_sec": 26.083,
+      "end_sec": 32.625,
+      "duration_sec": 6.542,
       "source_asset": "assets/raw/photo_2025-12-05_18-40-38.jpg",
       "visual_description": "Documentary profile of developer coding at desk, natural window light illuminating the focus.",
       "camera_motion": "Slow intimate push-in on subject in deep concentration at the window.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ውስብስብ አልጎሪዝሞችን ስገነባ፤ አዕምሮዬ ወደ አንድ እውነት ተመለሰ — ወደ አባቴ ሜዳና ወደ ያሳደጉኝ እጆች።",
+        "amharic": "ውስብስብ ስርዓቶችን ስገነባ፣ አዕምሮዬ ወደ አንድ እውነት ተመልሶ ሄደ፣ ወደ ኣደጉኩበት ሜዳና ወደ ያሳደጉኝ እጆች።",
         "english_subtitle": "As I built complex algorithms, my mind returned to one truth: my father's field and the hands that fed me."
       },
       "audio": {
@@ -98,15 +98,15 @@
     {
       "id": "shot_05",
       "chapter": "Chapter 3: The Transformation",
-      "start_sec": 32.7,
-      "end_sec": 41.6,
-      "duration_sec": 8.9,
+      "start_sec": 32.625,
+      "end_sec": 40.917,
+      "duration_sec": 8.292,
       "source_asset": "assets/raw/photo_2_2026-11-25_10-37-01.jpg",
       "visual_description": "Dual-monitor developer workstation with code and research on screens.",
       "camera_motion": "Gentle pull-back revealing full dual-screen setup, then settle.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "የተማረ ሰው ትልቁ ዕዳ፤ ለመገበው ማኅበረሰብ ውለታ መመለስ ነው። እውነተኛ ዕውቀት የሚለካው በሕዝብ ሕይወት ላይ በሚያመጣው ለውጥ ብቻ ነው!",
+        "amharic": "ለተማረ ሰው ትልቁ ዕዳው፣ ላሳደገው ማኅበረሰብ ውለታ መመለስ ነው። እውነተኛ ዕውቀት የሚለካው በሕዝብ ሕይወት ላይ በሚያመጣው ለውጥ ብቻ ነው!",
         "english_subtitle": "An educated person's highest debt is to repay the hands that fed them. True knowledge is measured only by the real change it brings to the community."
       },
       "audio": {
@@ -118,15 +118,15 @@
     {
       "id": "shot_06",
       "chapter": "Chapter 4: EthioCropAI",
-      "start_sec": 41.6,
-      "end_sec": 50.5,
-      "duration_sec": 8.9,
+      "start_sec": 40.917,
+      "end_sec": 53.125,
+      "duration_sec": 12.208,
       "source_asset": "assets/raw/photo_9_2026-11-25_10-37-01.jpg",
       "visual_description": "EthioCropAI platform interface displaying Agentic Multimodal Multi-RAG architecture.",
       "camera_motion": "Smooth zoom-in revealing the platform name and AI architecture overview.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ያንን ውለታ ለመክፈል ኢትዮ ክሮፕ ኤ አይን ፈጠርኩ። የሰው ሠራሽ አስተውሎትን ከአግሮኖሚ ጋር በማስተሳሰር ለገበሬው አጋዥ እንዲሆን አደረግኩ።",
+        "amharic": "ያንን ውለታ ለመክፈል ብየ ኢትዮ ክሮፕ ኤ አይ የተባለውን ስርዓት ፈጠርኩ። የሰው ሠራሽ አስተውሎትን ከግብርና ሳይንስ ጋር በማስተሳሰር ለገበሬው አጋዥ እንዲሆን አደረግኩ።",
         "english_subtitle": "To honor that debt, I built EthioCropAI—bridging artificial intelligence with agronomy to empower our farmers."
       },
       "audio": {
@@ -138,15 +138,15 @@
     {
       "id": "shot_07",
       "chapter": "Chapter 4: EthioCropAI",
-      "start_sec": 50.5,
-      "end_sec": 58.4,
-      "duration_sec": 7.9,
+      "start_sec": 53.125,
+      "end_sec": 61.708,
+      "duration_sec": 8.583,
       "source_asset": "assets/raw/photo_8_2026-11-25_10-37-01.jpg",
       "visual_description": "EthioCropAI leaf disease diagnostic scan with Early Blight detection and treatment synthesis.",
       "camera_motion": "Smooth push-in towards leaf scan and treatment recommendation area.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ገበሬው በስልኩ ቅጠሉን ፎቶ ሲያነሳ፤ ስርዓቱ በሽታውን ወዲያውኑ ለይቶ በራሱ ቋንቋ ተግባራዊ መፍትሔ ይሰጠዋል።",
+        "amharic": "ገበሬው በስልኩ ቅጠሉን ፎቶ ሲያነሳ፣ ስርዓቱ በሽታውን ወዲያውኑ ለይቶ በገበሬው ቋንቋ፣ ተግባራዊ መፍትሔ ይሰጠዋል።",
         "english_subtitle": "By scanning a leaf with a phone, the system instantly identifies diseases and delivers actionable remedies in the farmer's own language."
       },
       "audio": {
@@ -158,15 +158,15 @@
     {
       "id": "shot_08",
       "chapter": "Chapter 4: EthioCropAI",
-      "start_sec": 58.4,
-      "end_sec": 66.3,
-      "duration_sec": 7.9,
+      "start_sec": 61.708,
+      "end_sec": 68.083,
+      "duration_sec": 6.375,
       "source_asset": "assets/raw/photo_6_2026-11-25_10-37-01.jpg",
       "visual_description": "Farmer Command Center dashboard — SoilGrids telemetry, soil nutrients N/P/K, Mekelle weather.",
       "camera_motion": "Slow horizontal pan revealing soil science metrics across the dashboard.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "የአፈሩን ጤናና የሳተላይት መረጃዎችን በማጣመር፤ የትናንት ባህላዊ ድካምን በዛሬው ዘመናዊ ቴክኖሎጂ አጠናከርኩት።",
+        "amharic": "የአፈሩን ጤና እና የአየር ንብረት መረጃን በማጣመር፣ የትናንት ባህላዊ ድካምን በዛሬው ቴክኖሎጂ አጠናከርኩት።",
         "english_subtitle": "By combining soil science with satellite data, I reinforce yesterday's traditional sweat with today's AI technology."
       },
       "audio": {
@@ -178,15 +178,15 @@
     {
       "id": "shot_09",
       "chapter": "Chapter 5: Back to the Field",
-      "start_sec": 66.3,
-      "end_sec": 74.4,
-      "duration_sec": 8.1,
+      "start_sec": 68.083,
+      "end_sec": 74.75,
+      "duration_sec": 6.667,
       "source_asset": "assets/raw/photo_5_2026-11-25_10-37-01.jpg",
       "visual_description": "Engineer in the green field, hands holding a crop leaf under natural sunlight — full circle.",
       "camera_motion": "Slow emotional push-in on the hands holding the leaf and the face of determination.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "አሁን በዕውቀት ታጥቄ ወደ ቀዬዬ ተመልሻለሁ። ላሳደገኝ መሬትና ማኅበረሰብ ካሳ ልከፍል፣ ዛሬ በሜዳው ላይ ቆሜያለሁ።",
+        "amharic": "አሁን ዕውቀትን ታ ጥቄ ወደ ቀዬ ዬ ተመልሻለሁ። ላሳደገኝ መሬትና ማኅበረሰብ ውለታ ለመመለስ፣ ዛሬ በሜዳው ላይ ቆሜያለሁ።",
         "english_subtitle": "Now, armed with knowledge, I return home. To repay the soil and community that nurtured me, I stand once again in the field."
       },
       "audio": {
@@ -198,15 +198,15 @@
     {
       "id": "shot_10",
       "chapter": "Chapter 5: Back to the Field",
-      "start_sec": 74.4,
-      "end_sec": 81.2,
-      "duration_sec": 6.8,
+      "start_sec": 74.75,
+      "end_sec": 81.208,
+      "duration_sec": 6.458,
       "source_asset": "assets/raw/photo_1_2026-11-25_10-37-01.jpg",
       "visual_description": "Standing tall in the crop field, gazing toward the mountains — final triumphant image.",
       "camera_motion": "Slow gentle pull-back toward the horizon and mountains, then fade to black.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ምክንያቱም እውነተኛ ቴክኖሎጂ ትርጉም የሚኖረው፤ የሚመግቡንን እጆች ማገልገል ሲችል ብቻ ነውና።",
+        "amharic": "ምክንያቱም እውነተኛ ቴክኖሎጂ ትርጉም የሚኖረው፣ የሚመግቡንን እጆች ማገልገል ሲችል ብቻ ነውና።",
         "english_subtitle": "Because true technology only finds its meaning when it serves the hands that feed us."
       },
       "audio": {
