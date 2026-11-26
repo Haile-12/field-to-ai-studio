@@ -1,13 +1,37 @@
 # Failures and Resolutions
 
-1. **Kaggle GPU session timeouts, disconnects, and free-tier limits on Wan 2.2 / ACE-Step 1.5**
-   - _Cause:_ Generating 10+ Wan 2.2 TI2V-5B clips on Kaggle `2x T4` hits session timeouts, VRAM pressure, or account GPU quota mid-batch, and `/kaggle/working` disk fills up if Hugging Face caches are stored there.
-   - _Fix:_ Routed all Hugging Face, Torch, and pip caches to `/kaggle/tmp`, enabtell me led `enable_model_cpu_offload()` + VAE tiling/slicing + `torch.cuda.empty_cache()` after every clip, wrote outputs atomically via `.tmp.mp4` -> `os.replace` so crashes never leave corrupt files, and added `find_existing_checkpoint()` + `detect_keyframes_dir()` in `notebooks/wan2-1-i2v-kaggle-video.ipynb` (and `RESUME_SKIP` in `notebooks/ace_step_music_kaggle.ipynb`) so re-running or continuing on a fresh Kaggle account resumes from the exact point of failure.
+1. **95-second cut violated the 60–90s limit**
+   - *Cause:* Initial Amharic lines ran too long across 10 shots.
+   - *Fix:* Condensed the script in `storyboard.json` and enforced a `60 <= total <= 90` check in `pipeline/validator.py`.
 
-2. **Gemini 3.8 Flash `503`/`ReadTimeout` and `gemini-3.8-flash-tts` `429` quota + trailing audio spike**
-   - _Cause:_ Live smoke tests showed `gemini-3.8-flash` timing out (`ReadTimeout`) and `gemini-3.8-flash-lite` returning `404` on `v1beta`; `gemini-3.8-flash-tts` also hit `429` under rapid batching and produced a brief `9211.6` RMS noise spike at `86.0s` after speech ended.
-   - _Fix:_ Added automatic fallback to `gemini-flash-lite-latest` for text and `gemini-3.8-flash-lite-tts` for TTS in `pipeline/providers/gemini.py`, removed English tokens from Amharic narration lines in `storyboard.json` to prevent accent switching, and trimmed the trailing noise spike cleanly at `85.80s` with a `0.15s` fade-out.
+2. **Subtitle and narration drift across concatenated shots**
+   - *Cause:* Audio stems exceeded video clip lengths, accumulating drift across cuts.
+   - *Fix:* Locked shot durations to natural speech pause boundaries (`_find_pause_boundaries()`) and derived subtitle start/end times from each stem's RMS speech window.
 
-3. **Kaggle CPU RAM & GPU VRAM exhaustion loading `Wan2.2-TI2V-5B-Diffusers`**
-   - _Cause:_ Loading the 5B diffusion transformer alongside the UMT5-XXL text encoder (~11 GB) and 3D VAE exceeded Kaggle's ~29 GB system RAM and 15 GB T4 VRAM under `enable_model_cpu_offload()`.
-   - _Fix:_ Switched to `enable_sequential_cpu_offload()` in `notebooks/wan2-1-i2v-kaggle-video.ipynb`, pre-encoded all 10 `SHOT_PROMPTS` into CPU tensors, unloaded `pipe.text_encoder = None` + `gc.collect()` before diffusion to reclaim ~11 GB of CPU RAM, and tuned generation to `21` frames / `18` steps.
+3. **Cropped UI screenshots in 9:16 and narrow portrait strips in 16:9**
+   - *Cause:* Uniform center-cropping cut off EthioCropAI UI sidebars in 9:16, while full-height fitting left narrow vertical strips in 16:9.
+   - *Fix:* Split keyframes into `outputs/keyframes/9_16/` and `16_9/` in `pipeline/03_keyframes.py` using ambient fit for UI shots in 9:16 and upper-third cover framing for portraits in 16:9.
+
+4. **`ffprobe` missing in `imageio-ffmpeg` bundle**
+   - *Cause:* `imageio-ffmpeg` ships `ffmpeg.exe` without `ffprobe.exe`.
+   - *Fix:* Measured WAV durations and speech RMS bounds directly with Python's built-in `wave` and `struct` modules.
+
+5. **Voice/tone shifts and English words in per-shot TTS calls**
+   - *Cause:* Calling `gemini-3.8-flash-tts` 10 separate times produced slight tone shifts (especially when shots 08–10 fell back to `gemini-3.8-flash-lite-tts`), and Latin tokens (`AI`, `EthioCropAI`) triggered English pronunciation.
+   - *Fix:* Replaced Latin tokens with pure Ge'ez script in `storyboard.json` and updated `02_narration.py` to generate one continuous unified take and slice at natural silence midpoints.
+
+6. **Trailing `86.0s` noise spike at the end of unified Gemini TTS output**
+   - *Cause:* The unified TTS audio ended speech followed by a trailing noise spike, and aggressive `-38dB` `silenceremove` clipped the final Amharic words.
+   - *Fix:* Replaced `-38dB` `silenceremove` with `_detect_safe_end()` + `+0.40s` clean tail padding (`86.43s` total) and global dynamic programming (`_find_pause_boundaries()`) for drift-free slicing.
+
+7. **Gemini 3.8 Flash `503`/`ReadTimeout` and `gemini-3.8-flash-lite` `404`**
+   - *Cause:* Live smoke tests (`python -m pipeline.providers.gemini --smoke`) showed `gemini-3.8-flash` timing out under load and `gemini-3.8-flash-lite` returning `404` on `v1beta`.
+   - *Fix:* Verified live models via `ListModels` and added automatic fallback to `gemini-flash-lite-latest` (text) and `gemini-3.8-flash-lite-tts` (TTS) in `pipeline/providers/gemini.py`.
+
+8. **Kaggle CPU RAM (~29 GB) & T4 VRAM exhaustion on `Wan2.2-TI2V-5B-Diffusers`**
+   - *Cause:* Loading the 5B transformer alongside the ~11 GB `UMT5-XXL` text encoder exceeded Kaggle's system RAM and GPU limits, and `/kaggle/working` disk filled up with Hugging Face caches.
+   - *Fix:* Routed caches to `/kaggle/tmp`, switched to `enable_sequential_cpu_offload()`, pre-encoded prompts and unloaded `pipe.text_encoder = None` before diffusion, added atomic `.tmp.mp4` checkpointing (`RESUME_SKIP`), and enabled `ALLOW_MOTION_FALLBACK=true` for FFmpeg 24fps motion when Kaggle GPU quota blocked full batch completion.
+
+9. **Kaggle GPU quota blocker on first account for ACE-Step 1.5**
+   - *Cause:* Primary Kaggle account exhausted free GPU quota during Wan 2.2 attempts.
+   - *Fix:* Ran `notebooks/ace_step_music_kaggle.ipynb` on a fresh Kaggle account with `/kaggle/tmp` caching, generated 3 `86.0s` candidates (`candidate_1.wav`–`candidate_3.wav`), and selected `candidate_1.wav` as `outputs/audio/ace_step_score.wav`.

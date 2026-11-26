@@ -1,99 +1,66 @@
+---
+title: The Heritage Short Studio
+emoji: 🌱
+colorFrom: green
+colorTo: yellow
+sdk: gradio
+sdk_version: 6.32.0
+app_file: app.py
+pinned: false
+---
+
 # The Heritage Short: From the Field to AI, and Back to the Field
 
-Automated multi-stage video pipeline that turns a JSON storyboard (`storyboard.json`) and personal source assets into an 81.2-second documentary in `9:16` (vertical) and `16:9` (horizontal) formats, narrated in Amharic with speech-synchronized English subtitles, ducked music, and an AI disclosure overlay.
-
-## Studio Showcase (`app.py`)
+Automated pipeline turning `storyboard.json` and personal photos into an 86.43s documentary (`9:16` and `16:9`) with Amharic narration, speech-synced English subtitles, and ducked music.
 
 ![The Heritage Short Gradio Studio](assets/docs/studio_ui.jpg)
 
-## Technology Stack
+## Stack
 
-| Stage                          | Technology                                    | Environment                                              |
-| ------------------------------ | --------------------------------------------- | -------------------------------------------------------- |
-| Script & storyboard review     | Gemini 3.8 Flash / `gemini-flash-lite-latest` | Gemini API                                               |
-| Amharic translation check      | `gemini-flash-lite-latest`                    | Gemini API                                               |
-| Narration                      | `gemini-3.8-flash-tts`                        | Gemini API                                               |
-| Keyframes (synthetic scenes)   | FLUX.1 schnell / FLUX.2 klein                 | Cloudflare Workers AI                                    |
-| Keyframe framing (real photos) | Pillow (uncropped ambient fit)                | Local Python                                             |
-| Moving shots                   | Wan 2.2 TI2V-5B / HunyuanVideo 1.5            | Kaggle GPU (`notebooks/wan2-1-i2v-kaggle-video.ipynb`)   |
-| Original music                 | ACE-Step 1.5                                  | Kaggle / Colab (`notebooks/ace_step_music_kaggle.ipynb`) |
-| Assembly, ducking & export     | FFmpeg                                        | Local Windows / Linux                                    |
-| Showcase UI                    | Gradio                                        | `app.py` / Hugging Face Spaces                           |
+| Stage                | Tool                                                 | Where                 |
+| -------------------- | ---------------------------------------------------- | --------------------- |
+| Script & translation | Gemini 3.8 Flash / `gemini-flash-lite-latest`        | Gemini API            |
+| Narration            | `gemini-3.8-flash-tts` / `gemini-3.8-flash-lite-tts` | Gemini API            |
+| Keyframes            | FLUX (`use_flux: true`) / Pillow (real photos)       | Cloudflare AI / Local |
+| Moving shots         | Wan 2.2 TI2V-5B (or FFmpeg fallback)                 | Kaggle GPU / Local    |
+| Music                | ACE-Step 1.5                                         | Kaggle / Colab        |
+| Assembly & UI        | FFmpeg + Gradio                                      | Local / HF Spaces     |
 
-## Prerequisites
+---
 
-- Python 3.11+
-- Git
-- Google AI Studio API key (`GEMINI_API_KEY`)
-- Kaggle account with phone verification (for `2x T4` GPU notebooks)
-- Optional: Cloudflare account (`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`) for FLUX keyframe generation
-
-## 1. Installation
-
-Clone the repository, create a virtual environment, and install dependencies:
+## 1. Setup
 
 ```powershell
-git clone <your-repo-url>
-cd the-heritage-short
+git clone https://github.com/Haile-12/field-to-ai-studio.git
+cd field-to-ai-studio
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-```
-
-On macOS/Linux:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-## 2. Configuration (`.env`)
-
-Copy the example environment file and fill in your credentials:
-
-```powershell
 Copy-Item .env.example .env
 ```
 
-Edit `.env`:
+Add your `GEMINI_API_KEY` (and optional `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_API_TOKEN`) to `.env`.
 
-```env
-# Google Gemini API (required for Stages 1 and 2)
-GEMINI_API_KEY=your_google_ai_studio_key
-GEMINI_TEXT_MODEL=gemini-3.8-flash
-GEMINI_TRANSLATE_MODEL=gemini-flash-lite-latest
-GEMINI_TTS_MODEL=gemini-3.8-flash-tts
-GEMINI_TTS_VOICE=Charon
+### Fallback Flags in `.env`
 
-# Cloudflare Workers AI (optional, used only for shots with "use_flux": true)
-CLOUDFLARE_ACCOUNT_ID=
-CLOUDFLARE_API_TOKEN=
-CLOUDFLARE_FLUX_MODEL=@cf/black-forest-labs/flux-1-schnell
+| Variable                | Set `false` (Default / Strict)                                | Set `true` (Fallback Mode)                                             |
+| ----------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `ALLOW_TTS_FALLBACK`    | Require `GEMINI_API_KEY` for Gemini 3.8 TTS                   | Use local Edge TTS (`am-ET-AmehaNeural`) if Gemini TTS is unavailable  |
+| `ALLOW_MOTION_FALLBACK` | Require Wan 2.2 `.mp4` clips in `outputs/wan2_clips/`         | Use FFmpeg 24fps pan-and-zoom if Kaggle GPU fails or hits quota        |
+| `ALLOW_MUSIC_FALLBACK`  | Require ACE-Step `.wav` at `outputs/audio/ace_step_score.wav` | Use clean local acoustic underscore if Kaggle/Colab GPU is unavailable |
 
-# Paths for Kaggle GPU outputs (required for Stages 4 and 5)
-WAN2_VIDEO_DIR=outputs/wan2_clips
-ACESTEP_AUDIO_PATH=outputs/audio/ace_step_score.wav
+---
 
-# Strict mode by default: fail fast if cloud/GPU outputs are missing
-ALLOW_TTS_FALLBACK=false
-ALLOW_MOTION_FALLBACK=false
-```
+## 2. Step-by-Step Run
 
-Never commit `.env` (it is listed in `.gitignore`).
-
-## 3. Step-by-Step Execution
-
-### Step 1: Validate the Storyboard & Test API Connectivity
-
-Verify `storyboard.json` against `schema/storyboard.schema.json` and test your Gemini API key:
+### Step 1: Validate & Smoke Test API
 
 ```powershell
 python -m pipeline.validator
 python -m pipeline.providers.gemini --smoke
 ```
 
-### Step 2: Generate Script Review, Narration, and Keyframes (Stages 1–3)
+### Step 2: Generate Script Review, Narration & Keyframes
 
 ```powershell
 python -m pipeline.01_script_storyboard
@@ -101,85 +68,36 @@ python -m pipeline.02_narration
 python -m pipeline.03_keyframes
 ```
 
-This creates:
+Outputs `outputs/keyframes/9_16/` and `outputs/keyframes/16_9/` (`10` PNGs each).
 
-- `outputs/audio/shot_01.wav` through `shot_10.wav` (via `gemini-3.8-flash-tts`)
-- `outputs/keyframes/shot_01_9_16.png` through `shot_10_16_9.png`
+### Step 3: Kaggle GPU (Video & Music)
 
-### Step 3: Generate Moving Shots & Music on Kaggle GPU
-
-#### A. What to Prepare and Upload
-
-1. Ensure Stage 3 has generated `outputs/keyframes/9_16/shot_01.png`–`shot_10.png` and `outputs/keyframes/16_9/shot_01.png`–`shot_10.png`, then package them into a single zip preserving both folders (`outputs/heritage_keyframes.zip`):
+1. **Package keyframes:**
    ```powershell
    python -c "import zipfile, pathlib; zf=zipfile.ZipFile('outputs/heritage_keyframes.zip','w',zipfile.ZIP_DEFLATED); [zf.write(p, f'{r}/{p.name}') for r in ('9_16','16_9') for i in range(1,11) if (p:=pathlib.Path('outputs/keyframes')/r/f'shot_{i:02d}.png').exists()]; zf.close()"
    ```
-2. On Kaggle (requires phone verification for free ~30 GPU hours/week):
-   - Go to **Datasets -> New Dataset**, name it **`heritage-keyframes`**, upload **`outputs/heritage_keyframes.zip`**, and click **Create** (Kaggle extracts it while keeping the `9_16/` and `16_9/` folders intact).
-   - Go to **Code -> New Notebook -> File -> Import Notebook** and import `notebooks/wan2-1-i2v-kaggle-video.ipynb`.
-   - Repeat to import `notebooks/ace_step_music_kaggle.ipynb` into a second notebook (no dataset needed for music).
+2. **Video (`notebooks/wan2-1-i2v-kaggle-video.ipynb`):** Upload `outputs/heritage_keyframes.zip` as Kaggle dataset **`heritage-keyframes`**, set **GPU T4 x2** + **Internet On**, run **Save & Run All**, and copy `.mp4` clips into `outputs/wan2_clips/` (or set `ALLOW_MOTION_FALLBACK=true` in `.env`).
+3. **Music (`notebooks/ace_step_music_kaggle.ipynb`):** Import notebook on Kaggle/Colab (**GPU T4 x2** + **Internet On**, no dataset needed), run all, and save your chosen `candidate_*.wav` as `outputs/audio/ace_step_score.wav`.
 
-#### B. Kaggle Notebook Settings (Both Notebooks)
-
-In the right-hand **Notebook Settings** panel:
-
-- **Accelerator:** Select **`GPU T4 x2`** (or `P100` for ACE-Step 1.5).
-- **Internet:** Switch **On** (needed for `pip install` and downloading model weights from Hugging Face).
-- **Input Data (Wan 2.2 notebook only):** Click **Add Input -> Datasets -> `heritage-keyframes`** so the images mount at `/kaggle/input/heritage-keyframes`.
-
-#### C. Run and Save Outputs on Kaggle
-
-1. Click **Save Version -> Save & Run All (Commit)** (recommended over interactive run so Kaggle keeps running and saves outputs if your browser disconnects).
-2. **Wan 2.2 (`wan2_1_i2v_kaggle.ipynb`):**
-   - Generates 24 fps clips in `/kaggle/working/clips/` named `clip_shot_01_9_16.mp4` … `clip_shot_10_9_16.mp4`.
-   - Open the finished notebook version's **Output** tab and download the `/kaggle/working/clips/` files.
-3. **ACE-Step 1.5 (`ace_step_music_kaggle.ipynb`):**
-   - Generates 3 score candidates (`candidate_1.wav`, `candidate_2.wav`, `candidate_3.wav`).
-   - Open the **Output** tab, listen to all three, and download your favorite.
-
-#### D. Place Kaggle Outputs Into This Project
-
-1. Copy the downloaded Wan 2.2 MP4 clips into:
-   ```text
-   outputs/wan2_clips/
-   ```
-   (Keep filenames such as `clip_shot_01_9_16.mp4` or `shot_01_9_16.mp4`.)
-2. Copy your chosen ACE-Step 1.5 WAV track to:
-   ```text
-   outputs/audio/ace_step_score.wav
-   ```
-
-_(If you only want to test local assembly before running Kaggle Wan 2.2, set `ALLOW_MOTION_FALLBACK=true` in `.env`.)_
-
-### Step 4: Assemble & Preview in This App
-
-Run the full pipeline from your terminal (cached Stages 0–3 are skipped automatically; Stages 4–6 ingest your Kaggle clips and music, duck audio to `-14 LUFS`, burn subtitles, and export both aspect ratios):
+### Step 4: Assemble Both Master Films
 
 ```powershell
 python -m pipeline.run
 ```
 
-Or do it directly inside the Gradio UI:
+Exports `outputs/heritage_9_16.mp4`, `outputs/heritage_16_9.mp4`, thumbnails, and `runs.jsonl`.
 
-1. Launch `python app.py` and open the local URL (`http://127.0.0.1:7860`) or the printed `*.gradio.live` public link.
-2. Check the **Kaggle GPU Assets** status card at the top (or click **Refresh Studio Status**) to confirm all `10/10 Wan 2.2` clips and `Score OK` are detected.
-3. Go to **Pipeline Console & Telemetry**, select **`Run Full Pipeline`**, and click **Execute**.
-4. Once finished, click **Refresh Studio Status** and open **Film Screening** to watch `heritage_9_16.mp4` and `heritage_16_9.mp4`.
-
-### Step 5: Launch the Showcase UI
+### Step 5: Preview & Clean
 
 ```powershell
-python app.py
+python app.py              # Launch Gradio showcase (local + public share link)
+python -m pipeline.clean   # Clear generated outputs & runs.jsonl (keeps Kaggle inputs)
+python -m pipeline.clean --all  # Clear all generated output(use this to re-generate new and fresh videos)
 ```
 
-### Makefile Shortcuts
+(Pass `--all` to `pipeline.clean` to wipe `outputs/` completely.)\_
 
-```powershell
-make validate   # Validate storyboard.json
-make film       # Run python -m pipeline.run via .venv
-make showcase   # Launch Gradio showcase
-make clean      # Remove outputs/ and runs.jsonl
-```
+---
 
 ## Project Layout
 
@@ -208,4 +126,9 @@ make clean      # Remove outputs/ and runs.jsonl
 ├── .env.example
 ├── requirements.txt
 └── app.py                       # Gradio showcase app
+
+```
+
+```
+
 ```
