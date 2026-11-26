@@ -1,5 +1,6 @@
 """Interactive Gradio showcase and studio control panel for The Heritage Short."""
 
+import importlib
 import json
 import os
 import subprocess
@@ -7,6 +8,12 @@ import sys
 from pathlib import Path
 
 import gradio as gr
+
+try:
+    _gpu_decorator = importlib.import_module("spaces").GPU
+except ImportError:
+    def _gpu_decorator(fn):
+        return fn
 
 from pipeline.config import load_settings
 from pipeline.validator import validate_storyboard
@@ -145,39 +152,62 @@ def load_runs_data(stage_filter: str = "All", status_filter: str = "All") -> tup
     return summary, rows[:80]
 
 
-def inspect_shot(shot_label: str):
+def _filmstrip_items() -> list[tuple[str, str]]:
     s = load_settings()
-    shot_id = _shot_id_from_label(shot_label)
     sb = _read_storyboard()
-    shot = next((x for x in sb.get("shots", []) if x["id"] == shot_id), sb["shots"][0])
+    items = []
+    for idx, shot in enumerate(sb.get("shots", []), start=1):
+        sid = shot["id"]
+        kf = s.keyframes_dir / "16_9" / f"{sid}.png"
+        src = s.project_root / shot["source_asset"]
+        img = str(kf if kf.exists() else src)
+        items.append((img, f"{idx:02d} · {shot['chapter'].split(':', 1)[-1].strip()}"))
+    return items
 
-    kf_9_16 = s.keyframes_dir / "9_16" / f"{shot_id}.png"
-    kf_16_9 = s.keyframes_dir / "16_9" / f"{shot_id}.png"
-    raw_asset = s.project_root / shot["source_asset"]
-    img_9_16 = str(kf_9_16 if kf_9_16.exists() else raw_asset)
-    img_16_9 = str(kf_16_9 if kf_16_9.exists() else raw_asset)
 
-    audio_path = s.audio_dir / f"{shot_id}.wav"
-    clip_path = s.video_dir / f"clip_{shot_id}_9_16.mp4"
+def _companion_card_and_audio(shot_idx: int):
+    s = load_settings()
+    sb = _read_storyboard()
+    shots = sb.get("shots", [])
+    idx = max(0, min(shot_idx, len(shots) - 1))
+    shot = shots[idx]
+    sid = shot["id"]
+    audio_path = s.audio_dir / f"{sid}.wav"
 
-    meta = (
-        f"<div class='shot-meta-card'>"
-        f"<div class='shot-badge'>{shot['id'].upper()} · {shot['chapter']} · {shot['start_sec']:.1f}s–{shot['end_sec']:.1f}s ({shot['duration_sec']:.1f}s)</div>"
-        f"<p><strong>Source Asset:</strong> <code>{shot['source_asset']}</code></p>"
-        f"<p><strong>Camera / Motion:</strong> {shot.get('camera_motion', '')}</p>"
-        f"<p><strong>Narrative Purpose:</strong> {shot.get('reasoning', '')}</p>"
-        f"</div>"
+    card = (
+        "<div class='companion-card'>"
+        "<div class='companion-top'>"
+        f"<span class='scene-pill'>SCENE {idx + 1:02d} / {len(shots):02d}</span>"
+        f"<span class='scene-time'>{shot['start_sec']:.1f}s – {shot['end_sec']:.1f}s · {shot['duration_sec']:.1f}s</span>"
+        "</div>"
+        f"<div class='scene-chapter'>{shot['chapter']}</div>"
+        "<div class='scene-label'>AMHARIC NARRATION</div>"
+        f"<div class='scene-amharic'>{shot['narration']['amharic']}</div>"
+        "<div class='scene-label'>ENGLISH SUBTITLE</div>"
+        f"<div class='scene-english'>{shot['narration']['english_subtitle']}</div>"
+        "<div class='scene-label'>DIRECTOR'S NOTE</div>"
+        f"<div class='scene-note'>{shot.get('reasoning', '')}</div>"
+        "</div>"
     )
+    return card, (str(audio_path) if audio_path.exists() else None), idx
 
-    return (
-        meta,
-        img_9_16,
-        img_16_9,
-        str(audio_path) if audio_path.exists() else None,
-        str(clip_path) if clip_path.exists() else None,
-        shot["narration"]["amharic"],
-        shot["narration"]["english_subtitle"],
-    )
+
+def _chapter_gallery_html(chapter_filter: str = "All Chapters") -> str:
+    sb = _read_storyboard()
+    cards = []
+    for idx, shot in enumerate(sb.get("shots", []), start=1):
+        if chapter_filter != "All Chapters" and shot["chapter"] != chapter_filter:
+            continue
+        cards.append(
+            "<div class='story-card'>"
+            f"<div class='story-head'><span class='scene-pill'>SCENE {idx:02d}</span>"
+            f"<span class='scene-time'>{shot['duration_sec']:.1f}s</span></div>"
+            f"<div class='story-chap'>{shot['chapter']}</div>"
+            f"<div class='story-am'>{shot['narration']['amharic']}</div>"
+            f"<div class='story-en'>{shot['narration']['english_subtitle']}</div>"
+            "</div>"
+        )
+    return "<div class='story-grid'>" + "".join(cards) + "</div>"
 
 
 def step_shot(shot_label: str, delta: int) -> str:
@@ -233,7 +263,18 @@ def regenerate_narration_from_shot(shot_label: str, amharic_text: str, english_t
     )
 
 
+@_gpu_decorator
 def run_stage_action(action: str, stage_filter: str, status_filter: str):
+    s = load_settings()
+    if os.getenv("SPACE_ID") and not s.has_gemini and action != "Validate Storyboard (Stage 0)":
+        tel_html, runs_rows = load_runs_data(stage_filter, status_filter)
+        return (
+            "Public Showcase Mode: GEMINI_API_KEY is not configured in Space Secrets. "
+            "Screening, Storyboard, Audio Stems, and Telemetry are all live for viewing.",
+            get_status_cards_html(),
+            tel_html,
+            runs_rows,
+        )
     cmd_map = {
         "Validate Storyboard (Stage 0)": ["-m", "pipeline.validator"],
         "Smoke Test Gemini API": ["-m", "pipeline.providers.gemini", "--smoke"],
@@ -281,304 +322,377 @@ def toggle_screening_layout(mode: str):
 
 
 CUSTOM_CSS = """
-.hero-banner {
-    background: linear-gradient(135deg, rgba(6, 78, 59, 0.92) 0%, rgba(15, 23, 42, 0.96) 100%);
-    border: 1px solid rgba(16, 185, 129, 0.35);
-    border-radius: 14px;
-    padding: 24px 28px;
-    color: #f8fafc;
-    margin-bottom: 12px;
+body, .gradio-container {
+    background: radial-gradient(circle at 12% 85%, rgba(167, 243, 208, 0.28), transparent 44%),
+                radial-gradient(circle at 88% 15%, rgba(191, 219, 254, 0.34), transparent 46%),
+                #ffffff !important;
+    max-width: 1120px !important;
+    margin: 0 auto !important;
+    color: #0f172a !important;
 }
-.hero-banner h1 {
-    margin: 0 0 6px 0;
-    font-size: 1.85rem;
-    font-weight: 700;
-    color: #ffffff;
-    letter-spacing: -0.02em;
+.gradio-container .block,
+.gradio-container .form,
+.gradio-container .panel,
+.gradio-container fieldset {
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
 }
-.hero-sub {
-    color: #a7f3d0;
-    font-size: 1.05rem;
-    margin-bottom: 12px;
-}
-.hero-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
-}
-.hero-pill {
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    color: #e2e8f0;
-}
-.kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin: 8px 0 14px 0;
-}
-@media (max-width: 900px) {
-    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.kpi-card {
-    background: rgba(15, 23, 42, 0.04);
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    border-radius: 10px;
-    padding: 12px 14px;
-}
-.kpi-top {
+.top-nav-pill {
     display: flex;
     align-items: center;
-    gap: 7px;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    border: none;
+    border-radius: 999px;
+    padding: 10px 18px 10px 24px;
+    margin: 10px auto 22px auto;
+    max-width: 820px;
+    box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+}
+.brand-mark {
+    font-size: 1.08rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, #2563eb 0%, #f59e0b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+}
+.nav-cta {
+    background: linear-gradient(90deg, #2563eb 0%, #10b981 100%);
+    color: #ffffff !important;
+    padding: 6px 15px;
+    border-radius: 999px;
     font-size: 0.80rem;
+    font-weight: 700;
+}
+.hero-compact {
+    text-align: center;
+    padding: 4px 12px 18px 12px;
+}
+.hero-eyebrow {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: none;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    opacity: 0.78;
+    margin-bottom: 12px;
+}
+.hero-compact h1 {
+    margin: 0 auto 8px auto;
+    font-size: 2.45rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.035em;
+    line-height: 1.12;
+}
+.hero-accent {
+    background: linear-gradient(90deg, #f97316 0%, #eab308 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.hero-sub {
+    color: #475569;
+    font-size: 0.98rem;
     font-weight: 600;
 }
-.kpi-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    display: inline-block;
+.format-bar {
+    max-width: 460px !important;
+    margin: 0 auto 16px auto !important;
+    gap: 10px !important;
 }
-.kpi-val {
-    font-size: 1.05rem;
+.cinema-stage {
+    background: rgba(255, 255, 255, 0.90) !important;
+    border: none !important;
+    border-radius: 24px !important;
+    padding: 18px !important;
+    box-shadow: 0 18px 50px rgba(15, 23, 42, 0.06) !important;
+}
+.companion-panel {
+    background: rgba(255, 255, 255, 0.90) !important;
+    border: none !important;
+    border-radius: 24px !important;
+    padding: 20px !important;
+    box-shadow: 0 14px 40px rgba(15, 23, 42, 0.05) !important;
+}
+.companion-card {
+    padding: 2px 2px 10px 2px;
+}
+.companion-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+.scene-pill {
+    background: #fff7ed;
+    color: #ea580c;
+    border: none;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+.scene-time {
+    font-size: 0.80rem;
+    color: #94a3b8;
+    font-weight: 600;
+}
+.scene-chapter {
+    font-size: 1.08rem;
     font-weight: 700;
-    margin-top: 4px;
+    color: #0f172a;
+    margin-bottom: 14px;
 }
-.kpi-sub {
-    font-size: 0.78rem;
-    opacity: 0.72;
-    margin-top: 2px;
-}
-.shot-meta-card {
-    border: 1px solid rgba(16, 185, 129, 0.28);
-    background: rgba(16, 185, 129, 0.05);
-    border-radius: 10px;
-    padding: 12px 16px;
-}
-.shot-badge {
+.scene-label {
+    font-size: 0.70rem;
     font-weight: 700;
-    font-size: 0.92rem;
-    color: #059669;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    margin: 12px 0 4px 0;
+}
+.scene-amharic {
+    font-size: 1.06rem;
+    line-height: 1.6;
+    color: #0f172a;
+    font-weight: 600;
+}
+.scene-english {
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: #475569;
+}
+.scene-note {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: #64748b;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 10px 14px;
+    border: none;
+}
+.story-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 12px;
+}
+@media (max-width: 900px) {
+    .story-grid { grid-template-columns: 1fr; }
+    .hero-compact h1 { font-size: 1.85rem; }
+}
+.story-card {
+    background: rgba(255, 255, 255, 0.90);
+    border: none;
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+}
+.story-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.story-chap {
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 0.96rem;
+    margin-bottom: 8px;
+}
+.story-am {
+    font-size: 0.95rem;
+    color: #1e293b;
+    line-height: 1.55;
     margin-bottom: 6px;
 }
-.telemetry-bar {
-    display: flex;
-    gap: 24px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    background: rgba(148, 163, 184, 0.10);
+.story-en {
     font-size: 0.88rem;
-    margin: 6px 0;
+    color: #64748b;
+    line-height: 1.5;
+}
+button.primary {
+    background: linear-gradient(90deg, #f97316 0%, #eab308 100%) !important;
+    border: none !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    border-radius: 999px !important;
+    padding: 9px 18px !important;
+    box-shadow: 0 6px 18px rgba(249, 115, 22, 0.22) !important;
+}
+button.secondary {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: none !important;
+    color: #0f172a !important;
+    font-weight: 600 !important;
+    border-radius: 999px !important;
+    padding: 9px 16px !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+}
+.tab-nav {
+    border-bottom: none !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    margin-bottom: 16px !important;
+}
+.tab-nav button {
+    border-radius: 999px !important;
+    padding: 8px 22px !important;
+    font-weight: 600 !important;
+    border: none !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    color: #475569 !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+}
+.tab-nav button.selected {
+    background: #0f172a !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16) !important;
 }
 .studio-footer {
     text-align: center;
-    padding: 18px 0 6px;
-    margin-top: 14px;
-    border-top: 1px solid rgba(148, 163, 184, 0.22);
-    font-size: 0.9rem;
-    opacity: 0.82;
+    padding: 24px 0 8px;
+    margin-top: 20px;
+    border-top: none;
+    font-size: 0.88rem;
+    color: #94a3b8;
 }
 """
 
 
+def _set_format(fmt: str):
+    if fmt == "9:16":
+        return gr.update(visible=True), gr.update(visible=False)
+    if fmt == "both":
+        return gr.update(visible=True), gr.update(visible=True)
+    return gr.update(visible=False), gr.update(visible=True)
+
+
 def build_app() -> gr.Blocks:
     s = load_settings()
-    choices = _shot_choices()
+    sb_dur = _read_storyboard().get("target_duration_seconds", 84.0)
     chapters = _chapter_choices()
-    init_tel, init_runs = load_runs_data("All", "All")
+    init_card, init_audio, _ = _companion_card_and_audio(0)
 
-    with gr.Blocks(title="The Heritage Short | Studio") as demo:
+    with gr.Blocks(title="The Heritage Short | Haile Tassew") as demo:
         gr.HTML(
-            """
-            <div class="hero-banner">
-              <h1>From the Field to AI, and Back to the Field</h1>
-              <div class="hero-sub">ከእርሻ ወደ AI፤ ከAI ወደ እርሻ · «ኋላ ከሌለ የለም የፊቱ»</div>
-              <div>An 81.2-second autobiographical documentary connecting Ethiopian agricultural roots, computer science, and EthioCropAI.</div>
-              <div class="hero-pills">
-                <span class="hero-pill">Gemini 3.8 Flash / TTS</span>
-                <span class="hero-pill">FLUX / Uncropped Framing</span>
-                <span class="hero-pill">Wan 2.2 TI2V-5B</span>
-                <span class="hero-pill">ACE-Step 1.5</span>
-                <span class="hero-pill">FFmpeg · -14 LUFS</span>
+            f"""
+            <div class="top-nav-pill">
+              <span class="brand-mark">HeritageShort</span>
+              <div class="nav-right">
+                <span>Amharic + English</span>
+                <span>{sb_dur}s · 9:16 &amp; 16:9</span>
+                <span class="nav-cta">EthioCropAI</span>
               </div>
+            </div>
+            <div class="hero-compact">
+              <div class="hero-eyebrow">✦ Autobiographical AI Documentary</div>
+              <h1>From the Field to <span class="hero-accent">AI, and Back.</span></h1>
+              <div class="hero-sub">ከእርሻ ወደ AI፤ ከAI ወደ እርሻ · «ኋላ ከሌለ የለም የፊቱ»</div>
             </div>
             """
         )
 
-        with gr.Row():
-            status_html = gr.HTML(get_status_cards_html())
-        with gr.Row():
-            refresh_btn = gr.Button("Refresh Studio Status", variant="secondary", size="sm")
+        shot_idx_state = gr.State(0)
 
-        with gr.Tabs():
-            with gr.Tab("Film Screening"):
-                view_mode = gr.Radio(
-                    choices=["Side-by-Side", "Vertical 9:16 Focus", "Horizontal 16:9 Focus"],
-                    value="Side-by-Side",
-                    label="Screening Layout",
-                )
-                with gr.Row():
-                    with gr.Column(scale=1, visible=True) as col_9_16:
-                        gr.Markdown("### Vertical Master (9:16)")
-                        vid_9_16 = gr.Video(
-                            value=str(s.outputs_dir / "heritage_9_16.mp4") if (s.outputs_dir / "heritage_9_16.mp4").exists() else None,
-                            label="heritage_9_16.mp4",
+        with gr.Tabs() as main_tabs:
+            with gr.Tab("Screening Room", id="watch"):
+                with gr.Row(elem_classes=["format-bar"]):
+                    btn_16_9 = gr.Button("Widescreen 16:9", variant="primary", size="sm")
+                    btn_9_16 = gr.Button("Vertical 9:16", variant="secondary", size="sm")
+                    btn_both = gr.Button("Compare Both", variant="secondary", size="sm")
+
+                with gr.Row(equal_height=False):
+                    # Left Companion Panel (original asymmetric layout)
+                    with gr.Column(scale=5, elem_classes=["companion-panel"]):
+                        companion_html = gr.HTML(init_card)
+                        companion_audio = gr.Audio(value=init_audio, label="Scene Narration (Amharic)")
+                        with gr.Row():
+                            prev_scene_btn = gr.Button("← Prev Scene", variant="secondary", size="sm")
+                            next_scene_btn = gr.Button("Next Scene →", variant="primary", size="sm")
+
+                    # Right Cinema Stage + 10-Shot Filmstrip
+                    with gr.Column(scale=8, elem_classes=["cinema-stage"]):
+                        with gr.Row():
+                            with gr.Column(scale=1, visible=False) as col_9_16:
+                                gr.Video(
+                                    value=str(s.outputs_dir / "heritage_9_16.mp4") if (s.outputs_dir / "heritage_9_16.mp4").exists() else None,
+                                    label="Vertical Master (9:16)",
+                                    height=480,
+                                )
+                            with gr.Column(scale=2, visible=True) as col_16_9:
+                                gr.Video(
+                                    value=str(s.outputs_dir / "heritage_16_9.mp4") if (s.outputs_dir / "heritage_16_9.mp4").exists() else None,
+                                    label="Widescreen Master (16:9)",
+                                    height=480,
+                                )
+                        filmstrip = gr.Gallery(
+                            value=_filmstrip_items(),
+                            label="10-Shot Interactive Filmstrip (Click any scene)",
+                            columns=5,
+                            rows=2,
+                            height=180,
+                            allow_preview=False,
+                            object_fit="cover",
                         )
-                        thumb_9_16 = gr.Image(
-                            value=str(s.outputs_dir / "thumbnail_9_16.jpg") if (s.outputs_dir / "thumbnail_9_16.jpg").exists() else None,
-                            label="9:16 Thumbnail",
-                            height=220,
-                        )
-                    with gr.Column(scale=2, visible=True) as col_16_9:
-                        gr.Markdown("### Horizontal Master (16:9)")
-                        vid_16_9 = gr.Video(
-                            value=str(s.outputs_dir / "heritage_16_9.mp4") if (s.outputs_dir / "heritage_16_9.mp4").exists() else None,
-                            label="heritage_16_9.mp4",
-                        )
-                        thumb_16_9 = gr.Image(
-                            value=str(s.outputs_dir / "thumbnail_16_9.jpg") if (s.outputs_dir / "thumbnail_16_9.jpg").exists() else None,
-                            label="16:9 Thumbnail",
-                            height=220,
-                        )
-                view_mode.change(fn=toggle_screening_layout, inputs=[view_mode], outputs=[col_9_16, col_16_9])
 
-            with gr.Tab("Shot Studio & Live Editor"):
-                with gr.Row():
-                    prev_btn = gr.Button("Previous Shot", variant="secondary", scale=0)
-                    shot_dropdown = gr.Dropdown(choices=choices, value=choices[0], label="Active Shot", scale=3)
-                    next_btn = gr.Button("Next Shot", variant="secondary", scale=0)
+                btn_16_9.click(fn=lambda: _set_format("16:9"), outputs=[col_9_16, col_16_9])
+                btn_9_16.click(fn=lambda: _set_format("9:16"), outputs=[col_9_16, col_16_9])
+                btn_both.click(fn=lambda: _set_format("both"), outputs=[col_9_16, col_16_9])
 
-                shot_meta = gr.HTML()
+                def _on_strip(evt: gr.SelectData):
+                    return _companion_card_and_audio(int(evt.index))
 
-                with gr.Row():
-                    shot_kf_9_16 = gr.Image(label="9:16 Keyframe", height=320)
-                    shot_kf_16_9 = gr.Image(label="16:9 Keyframe", height=320)
-                    shot_clip = gr.Video(label="Moving Clip (9:16)", height=320)
-
-                shot_audio = gr.Audio(label="Amharic Narration Stem (Gemini 3.8 Flash TTS)")
-
-                with gr.Row():
-                    amharic_box = gr.Textbox(label="Amharic Narration", lines=2)
-                    english_box = gr.Textbox(label="English Subtitle", lines=2)
-
-                with gr.Row():
-                    save_shot_btn = gr.Button("Save Edit to storyboard.json", variant="secondary")
-                    regen_tts_btn = gr.Button("Save & Regenerate Narration", variant="primary")
-                save_status = gr.Textbox(label="Shot Action Output", lines=3, interactive=False)
-
-                prev_btn.click(fn=lambda lbl: step_shot(lbl, -1), inputs=[shot_dropdown], outputs=[shot_dropdown])
-                next_btn.click(fn=lambda lbl: step_shot(lbl, 1), inputs=[shot_dropdown], outputs=[shot_dropdown])
-                shot_dropdown.change(
-                    fn=inspect_shot,
-                    inputs=[shot_dropdown],
-                    outputs=[shot_meta, shot_kf_9_16, shot_kf_16_9, shot_audio, shot_clip, amharic_box, english_box],
+                filmstrip.select(fn=_on_strip, outputs=[companion_html, companion_audio, shot_idx_state])
+                prev_scene_btn.click(
+                    fn=lambda idx: _companion_card_and_audio((idx - 1) % 10),
+                    inputs=[shot_idx_state],
+                    outputs=[companion_html, companion_audio, shot_idx_state],
                 )
-                demo.load(
-                    fn=inspect_shot,
-                    inputs=[shot_dropdown],
-                    outputs=[shot_meta, shot_kf_9_16, shot_kf_16_9, shot_audio, shot_clip, amharic_box, english_box],
+                next_scene_btn.click(
+                    fn=lambda idx: _companion_card_and_audio((idx + 1) % 10),
+                    inputs=[shot_idx_state],
+                    outputs=[companion_html, companion_audio, shot_idx_state],
                 )
 
-            with gr.Tab("Storyboard Explorer"):
-                chapter_filter = gr.Dropdown(choices=chapters, value="All Chapters", label="Filter by Chapter")
-                sb_table = gr.Dataframe(
-                    headers=["Shot", "Chapter", "Timing", "Amharic Narration", "English Subtitle", "Reasoning"],
-                    value=load_storyboard_rows("All Chapters"),
-                    wrap=True,
+            with gr.Tab("Story Chapters", id="chapters"):
+                chapter_filter = gr.Radio(
+                    choices=chapters,
+                    value="All Chapters",
+                    label="Filter by Chapter",
                 )
-                chapter_filter.change(fn=load_storyboard_rows, inputs=[chapter_filter], outputs=[sb_table])
+                chapters_html = gr.HTML(_chapter_gallery_html("All Chapters"))
+                chapter_filter.change(fn=_chapter_gallery_html, inputs=[chapter_filter], outputs=[chapters_html])
 
-            with gr.Tab("Audio Stems"):
-                with gr.Row():
-                    aud_narration = gr.Audio(
-                        value=str(s.audio_dir / "narration_full.wav") if (s.audio_dir / "narration_full.wav").exists() else None,
-                        label="Full Narration (Amharic)",
-                    )
-                    aud_score = gr.Audio(
-                        value=str(s.audio_dir / "score_soundtrack.wav") if (s.audio_dir / "score_soundtrack.wav").exists() else None,
-                        label="ACE-Step 1.5 Score",
-                    )
-                    aud_master = gr.Audio(
-                        value=str(s.audio_dir / "master_audio_ducked.wav") if (s.audio_dir / "master_audio_ducked.wav").exists() else None,
-                        label="Sidechain-Ducked Master (-14 LUFS)",
-                    )
-
-            with gr.Tab("Pipeline Console & Telemetry"):
-                with gr.Row():
-                    action_select = gr.Dropdown(
-                        choices=[
-                            "Validate Storyboard (Stage 0)",
-                            "Smoke Test Gemini API",
-                            "Run Script & Translation (Stage 1)",
-                            "Run Narration (Stage 2)",
-                            "Run Keyframes (Stage 3)",
-                            "Run Full Pipeline",
-                        ],
-                        value="Validate Storyboard (Stage 0)",
-                        label="Pipeline Stage / Command",
-                    )
-                    run_btn = gr.Button("Execute", variant="primary", scale=0)
-
-                cli_output = gr.Code(label="Execution Output", language="shell")
-
-                with gr.Row():
-                    stage_filter = gr.Dropdown(
-                        choices=["All", "Stage 0", "Stage 1", "Stage 2", "Stage 3", "Stage 4", "Stage 5", "Stage 6"],
-                        value="All",
-                        label="Filter by Stage",
-                    )
-                    status_filter = gr.Dropdown(
-                        choices=["All", "VALID", "SUCCESS", "GENERATED", "RENDERED", "MASTERED", "COMPILED", "CACHE_HIT", "FAILED"],
-                        value="All",
-                        label="Filter by Status",
-                    )
-
-                telemetry_html = gr.HTML(init_tel)
-                runs_table = gr.Dataframe(
-                    headers=["Timestamp", "Stage", "Shot", "Model", "Latency", "Cached", "Status"],
-                    value=init_runs,
-                    wrap=True,
-                )
-
-                stage_filter.change(fn=load_runs_data, inputs=[stage_filter, status_filter], outputs=[telemetry_html, runs_table])
-                status_filter.change(fn=load_runs_data, inputs=[stage_filter, status_filter], outputs=[telemetry_html, runs_table])
-                run_btn.click(
-                    fn=run_stage_action,
-                    inputs=[action_select, stage_filter, status_filter],
-                    outputs=[cli_output, status_html, telemetry_html, runs_table],
-                )
-
-        save_shot_btn.click(
-            fn=save_shot_text,
-            inputs=[shot_dropdown, amharic_box, english_box, chapter_filter],
-            outputs=[save_status, sb_table],
-        )
-        regen_tts_btn.click(
-            fn=regenerate_narration_from_shot,
-            inputs=[shot_dropdown, amharic_box, english_box, chapter_filter, stage_filter, status_filter],
-            outputs=[save_status, shot_audio, sb_table, status_html, telemetry_html, runs_table],
-        )
-        refresh_btn.click(
-            fn=refresh_all,
-            inputs=[stage_filter, status_filter],
-            outputs=[status_html, vid_9_16, vid_16_9, thumb_9_16, thumb_16_9, aud_narration, aud_score, aud_master, telemetry_html, runs_table],
-        )
-
-        gr.HTML("<div class='studio-footer'>Made by <strong>Haile Tassew</strong></div>")
+        gr.HTML("<div class='studio-footer'>Directed &amp; Engineered by <strong>Haile Tassew</strong> · EthioCropAI</div>")
 
     return demo
 
 
-if __name__ == "__main__":
+demo = build_app()
+
+
+def launch_app() -> None:
     s = load_settings()
-    app = build_app()
-    theme = gr.themes.Soft(primary_hue="emerald", secondary_hue="slate")
+    theme = gr.themes.Soft(primary_hue="orange", secondary_hue="blue", neutral_hue="slate")
     is_hf_space = bool(os.getenv("SPACE_ID"))
-    app.launch(theme=theme, css=CUSTOM_CSS, share=(s.gradio_share and not is_hf_space))
+    demo.launch(theme=theme, css=CUSTOM_CSS, share=(s.gradio_share and not is_hf_space))
+
+
+if __name__ == "__main__":
+    launch_app()
