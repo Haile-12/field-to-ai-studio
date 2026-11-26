@@ -1,13 +1,17 @@
-# Python
+# Python & environments
 __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+venv/
 env/
+.gradio/
 
-# Large temporary video renders (master exports can be linked)
-outputs/temp_*
-outputs/concat_*
-outputs/video/*.mp4
-outputs/audio/*.wav
-!outputs/audio/master_audio_ducked.wav
+# Secrets
+.env
+*.key
+*.pem
+
+# Generated pipeline artifacts
+outputs/
+*.tmp.*

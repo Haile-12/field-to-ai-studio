@@ -1,172 +1,109 @@
-"""
-Stage 6: Master Assembly (100% Synchronized Audio, Video & Subtitles)
-Features:
-- Pure direct compilation of all 10 synchronized shots (81.2s total duration)
-- Zero ugly debug end cards (subtle AI disclosure badge integrated into Shot 10)
-- Master audio ducked (-14 LUFS broadcast standard)
-- Subtitles burned with zero drift
-- Exported in both Vertical 9:16 and Horizontal 16:9 + Thumbnails
-"""
+"""Stage 6: Final FFmpeg assembly (sidechain audio ducking, -14 LUFS loudness, burned subtitles, 9:16 & 16:9 export)."""
 
 import subprocess
 import time
 from pathlib import Path
 
-from pipeline.helpers import PROJECT_ROOT, load_storyboard, get_ffmpeg_path
+from pipeline.config import Settings, load_settings
+from pipeline.helpers import ensure_dirs, get_ffmpeg_path, load_storyboard
 from pipeline.logger import log_run
 from pipeline.subtitles_generator import generate_typewriter_ass
 
-OUTPUTS_DIR = PROJECT_ROOT / "outputs"
-VIDEO_DIR = OUTPUTS_DIR / "video"
-AUDIO_DIR = OUTPUTS_DIR / "audio"
 
-def _run(cmd: list, label: str = ""):
+def _run_ffmpeg(cmd: list[str], label: str) -> None:
     res = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if res.returncode != 0:
-        err = res.stderr.decode("utf-8", errors="ignore")[-800:]
-        raise RuntimeError(f"FFmpeg failed [{label}]:\n{err}")
+        raise RuntimeError(f"FFmpeg failed [{label}]:\n{res.stderr.decode('utf-8', errors='ignore')[-800:]}")
 
-def _make_thumbnail(ffmpeg_bin: str, shot_09_keyframe: Path, out_path: Path, aspect: str):
+
+def _make_thumbnail(ffmpeg_bin: str, keyframe: Path, out_path: Path, aspect: str) -> None:
     w, h = (1080, 1920) if aspect == "9_16" else (1920, 1080)
-    title1 = "From the Field"
-    title2 = "to AI — and Back"
     fs1 = 70 if aspect == "9_16" else 76
     fs2 = 54 if aspect == "9_16" else 60
-    y1 = int(h * 0.12)
-    y2 = int(h * 0.12) + fs1 + 18
-
-    tag = "EthioCropAI · A Personal Story"
     fst = 34 if aspect == "9_16" else 38
+    y1 = int(h * 0.12)
+    y2 = y1 + fs1 + 18
     yt = int(h * 0.88)
 
-    grade = "eq=contrast=1.12:brightness=0.01:saturation=1.20"
-    vignette = "vignette=angle=0.35"
-    dt1 = f"drawtext=text='{title1}':fontsize={fs1}:fontcolor=white:borderw=4:bordercolor=black:x=(w-text_w)/2:y={y1}"
-    dt2 = f"drawtext=text='{title2}':fontsize={fs2}:fontcolor=0xFFD700:borderw=4:bordercolor=black:x=(w-text_w)/2:y={y2}"
-    dt3 = f"drawtext=text='{tag}':fontsize={fst}:fontcolor=0xDDDDDD:borderw=3:bordercolor=black:x=(w-text_w)/2:y={yt}"
+    vf = (
+        f"scale={w}:{h}:flags=lanczos,"
+        "eq=contrast=1.12:brightness=0.01:saturation=1.20,"
+        "vignette=angle=0.35,"
+        f"drawtext=text='From the Field':fontsize={fs1}:fontcolor=white:borderw=4:bordercolor=black:x=(w-text_w)/2:y={y1},"
+        f"drawtext=text='to AI — and Back':fontsize={fs2}:fontcolor=0xFFD700:borderw=4:bordercolor=black:x=(w-text_w)/2:y={y2},"
+        f"drawtext=text='EthioCropAI · A Personal Story':fontsize={fst}:fontcolor=0xDDDDDD:borderw=3:bordercolor=black:x=(w-text_w)/2:y={yt}"
+    )
+    _run_ffmpeg([ffmpeg_bin, "-y", "-i", str(keyframe), "-vf", vf, "-vframes", "1", "-q:v", "2", str(out_path)], f"thumbnail_{aspect}")
 
-    vf = f"scale={w}:{h}:flags=lanczos,{grade},{vignette},{dt1},{dt2},{dt3}"
 
-    cmd = [
-        ffmpeg_bin, "-y",
-        "-i", str(shot_09_keyframe),
-        "-vf", vf,
-        "-vframes", "1",
-        "-q:v", "2",
-        str(out_path)
-    ]
-    _run(cmd, f"thumbnail_{aspect}")
-
-def assemble_film():
-    """Stage 6: Master Assembly (100% Synchronized Audio, Video, Subtitles & Thumbnails)."""
-    print("--- Stage 6: Master Assembly (100% Synchronized 81.2s Master Cut) ---")
-    t0 = time.time()
+def assemble_film(settings: Settings | None = None) -> bool:
+    settings = settings or load_settings()
+    ensure_dirs(settings.outputs_dir, settings.audio_dir, settings.video_dir)
     ffmpeg_bin = get_ffmpeg_path()
-    sb = load_storyboard()
-    shots = sb.get("shots", [])
+    storyboard = load_storyboard(settings.storyboard_path)
+    shots = storyboard["shots"]
 
-    # Step 1: Generate Synchronized Typewriter ASS Subtitles
-    ass_9_16 = OUTPUTS_DIR / "subtitles_9_16.ass"
-    ass_16_9 = OUTPUTS_DIR / "subtitles_16_9.ass"
-    generate_typewriter_ass(PROJECT_ROOT / "storyboard.json", ass_9_16, "9_16")
-    generate_typewriter_ass(PROJECT_ROOT / "storyboard.json", ass_16_9, "16_9")
+    ass_9_16 = settings.outputs_dir / "subtitles_9_16.ass"
+    ass_16_9 = settings.outputs_dir / "subtitles_16_9.ass"
+    generate_typewriter_ass(settings.storyboard_path, ass_9_16, settings.audio_dir, "9_16")
+    generate_typewriter_ass(settings.storyboard_path, ass_16_9, settings.audio_dir, "16_9")
 
-    # Step 2: Concatenate Narration Audio Stems (100% aligned with shot lengths)
-    concat_audio_txt = OUTPUTS_DIR / "concat_audio.txt"
-    with open(concat_audio_txt, "w", encoding="utf-8") as f:
-        for shot in shots:
-            wav = AUDIO_DIR / f"{shot['id']}.wav"
-            f.write(f"file '{wav.as_posix()}'\n")
+    concat_audio = settings.outputs_dir / "concat_audio.txt"
+    concat_audio.write_text(
+        "\n".join(f"file '{(settings.audio_dir / (s['id'] + '.wav')).as_posix()}'" for s in shots) + "\n",
+        encoding="utf-8",
+    )
 
-    full_narration = AUDIO_DIR / "narration_full.wav"
-    _run([
-        ffmpeg_bin, "-y",
-        "-f", "concat", "-safe", "0",
-        "-i", str(concat_audio_txt),
-        "-c", "copy",
-        str(full_narration)
-    ], "concat_narration")
-    print(f"  • Full narration stream compiled: {full_narration.name}")
+    full_narration = settings.audio_dir / "narration_full.wav"
+    _run_ffmpeg([ffmpeg_bin, "-y", "-f", "concat", "-safe", "0", "-i", str(concat_audio), "-c", "copy", str(full_narration)], "concat_narration")
 
-    # Step 3: Sidechain-Ducked Master Audio Mix
-    score_file = AUDIO_DIR / "score_soundtrack.wav"
-    mixed_audio = AUDIO_DIR / "master_audio_ducked.wav"
-
+    score_file = settings.audio_dir / "score_soundtrack.wav"
+    mixed_audio = settings.audio_dir / "master_audio_ducked.wav"
     fc_audio = (
-        "[0:a][1:a]sidechaincompress="
-        "threshold=0.024:ratio=6.0:attack=160:release=850[ducked];"
+        "[0:a][1:a]sidechaincompress=threshold=0.024:ratio=6.0:attack=160:release=850[ducked];"
         "[ducked][1:a]amix=inputs=2:weights=0.70 1.55[blend];"
         "[blend]loudnorm=I=-14:TP=-1.0:LRA=10[master]"
     )
-    _run([
-        ffmpeg_bin, "-y",
-        "-i", str(score_file),
-        "-i", str(full_narration),
-        "-filter_complex", fc_audio,
-        "-map", "[master]",
-        "-c:a", "pcm_s16le", "-ar", "48000",
-        str(mixed_audio)
-    ], "sidechain_mix")
-    print(f"  • Master audio mixed & ducked (-14 LUFS): {mixed_audio.name}")
+    _run_ffmpeg(
+        [ffmpeg_bin, "-y", "-i", str(score_file), "-i", str(full_narration), "-filter_complex", fc_audio, "-map", "[master]", "-c:a", "pcm_s16le", "-ar", "48000", str(mixed_audio)],
+        "sidechain_mix",
+    )
 
-    # Step 4: Assemble Each Aspect Ratio (9:16 and 16:9)
     for aspect in ["9_16", "16_9"]:
-        asp_t0 = time.time()
-        print(f"\n  ═══ Assembling {aspect.replace('_', ':')} Master Film ═══")
+        t0 = time.time()
+        concat_vid = settings.outputs_dir / f"concat_video_{aspect}.txt"
+        concat_vid.write_text(
+            "\n".join(f"file '{(settings.video_dir / ('clip_' + s['id'] + '_' + aspect + '.mp4')).as_posix()}'" for s in shots) + "\n",
+            encoding="utf-8",
+        )
 
-        # Concat the 10 video clips
-        concat_video_txt = OUTPUTS_DIR / f"concat_video_{aspect}.txt"
-        with open(concat_video_txt, "w", encoding="utf-8") as f:
-            for shot in shots:
-                clip = VIDEO_DIR / f"clip_{shot['id']}_{aspect}.mp4"
-                f.write(f"file '{clip.as_posix()}'\n")
+        temp_vid = settings.outputs_dir / f"temp_video_{aspect}.mp4"
+        _run_ffmpeg(
+            [ffmpeg_bin, "-y", "-f", "concat", "-safe", "0", "-i", str(concat_vid), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "fast", "-crf", "17", str(temp_vid)],
+            f"concat_video_{aspect}",
+        )
 
-        temp_video = OUTPUTS_DIR / f"temp_video_{aspect}.mp4"
-        _run([
-            ffmpeg_bin, "-y",
-            "-f", "concat", "-safe", "0",
-            "-i", str(concat_video_txt),
-            "-c:v", "libx264", "-pix_fmt", "yuv420p",
-            "-preset", "fast", "-crf", "17",
-            str(temp_video)
-        ], f"concat_video_{aspect}")
-
-        # Burn synchronized subtitles and multiplex audio
         ass_target = ass_9_16 if aspect == "9_16" else ass_16_9
-        ass_escaped = str(ass_target.as_posix()).replace(":", "\\:")
-        sub_filter = f"ass='{ass_escaped}'"
+        ass_esc = str(ass_target.as_posix()).replace(":", "\\:")
+        final_out = settings.outputs_dir / f"heritage_{aspect}.mp4"
 
-        final_out = OUTPUTS_DIR / f"heritage_{aspect}.mp4"
-        _run([
-            ffmpeg_bin, "-y",
-            "-i", str(temp_video),
-            "-i", str(mixed_audio),
-            "-vf", sub_filter,
-            "-c:v", "libx264", "-preset", "fast", "-crf", "17",
-            "-c:a", "aac", "-b:a", "192k",
-            "-shortest",
-            str(final_out)
-        ], f"final_mux_{aspect}")
+        try:
+            _run_ffmpeg(
+                [ffmpeg_bin, "-y", "-i", str(temp_vid), "-i", str(mixed_audio), "-vf", f"ass='{ass_esc}'", "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-c:a", "aac", "-b:a", "192k", "-shortest", str(final_out)],
+                f"final_mux_{aspect}",
+            )
+        finally:
+            temp_vid.unlink(missing_ok=True)
 
-        if temp_video.exists():
-            temp_video.unlink()
-
-        # Generate thumbnail
-        kf09 = PROJECT_ROOT / "outputs" / "keyframes" / f"shot_09_{aspect}.png"
-        thumb_out = OUTPUTS_DIR / f"thumbnail_{aspect}.jpg"
+        kf09 = settings.keyframes_dir / aspect / "shot_09.png"
         if kf09.exists():
-            _make_thumbnail(ffmpeg_bin, kf09, thumb_out, aspect)
-            print(f"    ✓ Thumbnail generated: {thumb_out.name}")
+            _make_thumbnail(ffmpeg_bin, kf09, settings.outputs_dir / f"thumbnail_{aspect}.jpg", aspect)
 
-        dur = (time.time() - asp_t0)
-        log_run("Stage 6: Assemble", f"master_{aspect}", "FFmpeg-SyncedMaster",
-                {"aspect": aspect, "output": str(final_out)},
-                latency_ms=dur * 1000, status="COMPILED")
-        print(f"    ✓ Final Master Film ready: {final_out.name} ({final_out.stat().st_size/1e6:.1f} MB)")
+        log_run("Stage 6: Assemble", f"master_{aspect}", "ffmpeg", {"aspect": aspect, "output": final_out.name}, latency_ms=(time.time() - t0) * 1000, status="COMPILED")
 
-    total = time.time() - t0
-    print(f"\n✓ Stage 6 Complete in {total:.1f}s. Master films are 100% synchronized and verified.")
+    print("Stage 6 complete: master films exported to outputs/.")
     return True
+
 
 if __name__ == "__main__":
     assemble_film()

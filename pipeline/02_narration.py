@@ -1,123 +1,100 @@
-"""
-Stage 2: Narration Synthesis (Natural Authentic Amharic, am-ET-AmehaNeural)
-Features:
-- Authentic human speech pacing (+0% pitch, +0% rate, zero artificial robotics)
-- Clean broadcast dynamics: transparent gentle compand and acoustic presence EQ
-- apad=whole_dur={duration_sec} matches the exact shot timeline
-- Zero clipped words, natural breathing and authentic Amharic rhythm
-"""
+"""Stage 2: Amharic narration synthesis (Gemini Flash TTS primary, optional Edge TTS fallback)."""
 
-import os
-import time
 import shutil
 import subprocess
+import sys
+import time
 from pathlib import Path
 
-from pipeline.helpers import PROJECT_ROOT, load_storyboard, compute_hash, get_ffmpeg_path
+from pipeline.config import Settings, load_settings
+from pipeline.helpers import compute_hash, ensure_dirs, get_ffmpeg_path, load_storyboard
 from pipeline.logger import log_run
-from pipeline.gemini_service import call_gemini_tts
+from pipeline.providers.gemini import synthesize_tts
 
-AUDIO_OUT_DIR = PROJECT_ROOT / "outputs" / "audio"
-AUDIO_OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-EDGE_TTS = r"C:\Users\user\AppData\Local\Python\pythoncore-3.15-64\Scripts\edge-tts.exe"
+def _edge_tts_synthesize(text: str, out_mp3: Path) -> None:
+    edge_bin = Path(sys.executable).parent / "edge-tts.exe"
+    cmd_base = [str(edge_bin)] if edge_bin.exists() else [sys.executable, "-m", "edge_tts"]
+    cmd = cmd_base + [
+        "--voice", "am-ET-AmehaNeural",
+        "--rate", "+0%",
+        "--pitch", "+0Hz",
+        "--text", text,
+        "--write-media", str(out_mp3),
+    ]
+    subprocess.run(cmd, check=True, timeout=60)
 
-def generate_male_amharic_stem(text: str, target_wav_path: Path,
-                                target_duration_sec: float, ffmpeg_bin: str):
-    """
-    Generate natural, organic Amharic documentary narration.
-    Uses natural human pacing (+0% rate, +0% pitch) for warm, authentic flow.
-    """
-    temp_mp3 = target_wav_path.with_suffix(".tmp.mp3")
-    temp_wav = target_wav_path.with_suffix(".tmp.wav")
 
-    # Attempt Gemini 3.8 Flash TTS first if key present
-    gemini_success = call_gemini_tts(text, temp_wav)
-    if not gemini_success:
-        cmd_tts = [
-            EDGE_TTS,
-            "--voice", "am-ET-AmehaNeural",
-            "--rate", "+0%",
-            "--pitch", "+0Hz",
-            "--text", text,
-            "--write-media", str(temp_mp3)
-        ]
-        subprocess.run(cmd_tts, check=True, timeout=60)
-
-        cmd_to_wav = [
-            ffmpeg_bin, "-y",
-            "-i", str(temp_mp3),
-            "-ar", "48000", "-ac", "1",
-            str(temp_wav)
-        ]
-        subprocess.run(cmd_to_wav, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-
-    # Natural acoustic broadcast mastering:
-    # 1. Highpass at 65Hz to eliminate any sub-bass rumble
-    # 2. Warm presence boost at 2500Hz for vocal clarity
-    # 3. Transparent gentle compression (no pumping)
-    # 4. apad to extend with natural room tone to exact shot duration
+def _master_stem(ffmpeg_bin: str, raw_audio: Path, out_wav: Path, duration_sec: float) -> None:
     af = (
         "highpass=f=65,"
         "equalizer=f=250:t=q:w=1.0:g=1.5,"
         "equalizer=f=2800:t=q:w=1.2:g=2.2,"
         "compand=attacks=0.05:decays=0.4:points=-80/-80|-35/-24|-10/-5|0/-1,"
-        f"apad=whole_dur={target_duration_sec},"
+        f"apad=whole_dur={duration_sec},"
         "volume=1.35"
     )
-
-    cmd_eq = [
+    cmd = [
         ffmpeg_bin, "-y",
-        "-i", str(temp_wav),
+        "-i", str(raw_audio),
         "-af", af,
-        "-t", str(target_duration_sec),
+        "-t", str(duration_sec),
         "-ar", "48000", "-ac", "1",
-        str(target_wav_path)
+        str(out_wav),
     ]
-    subprocess.run(cmd_eq, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    for tmp in [temp_mp3, temp_wav]:
-        if tmp.exists():
-            tmp.unlink()
 
-def generate_narration():
-    """Stage 2: Generate natural male Amharic narration for all shots."""
-    print("--- Stage 2: Narration Synthesis (Natural Authentic Male Amharic) ---")
+def generate_narration(settings: Settings | None = None) -> list[Path]:
+    settings = settings or load_settings()
+    ensure_dirs(settings.audio_dir)
     ffmpeg_bin = get_ffmpeg_path()
-    sb = load_storyboard()
-    shots = sb.get("shots", [])
-    results = []
+    storyboard = load_storyboard(settings.storyboard_path)
 
-    for shot in shots:
-        s_id = shot["id"]
-        amharic_text = shot["narration"]["amharic"]
-        duration = shot["duration_sec"]
+    if not settings.has_gemini and not settings.allow_tts_fallback:
+        raise RuntimeError(
+            "GEMINI_API_KEY is missing in .env. Provide GEMINI_API_KEY for Gemini Flash TTS "
+            "(or set ALLOW_TTS_FALLBACK=true for Edge TTS fallback)."
+        )
 
-        target_file = AUDIO_OUT_DIR / f"{s_id}.wav"
-        start_time = time.time()
+    outputs: list[Path] = []
+    for shot in storyboard["shots"]:
+        shot_id = shot["id"]
+        text = shot["narration"]["amharic"]
+        duration = float(shot["duration_sec"])
+        provider_tag = settings.gemini_tts_model if settings.has_gemini else "edge-tts/am-ET-AmehaNeural"
+        cache_key = compute_hash(text, duration, provider_tag, settings.gemini_tts_voice)
 
-        cache_key = compute_hash(amharic_text, duration, "narration_v7_natural_flow")
-        cached_file = AUDIO_OUT_DIR / f"{s_id}_{cache_key}.wav"
+        cached_wav = settings.audio_dir / f"{shot_id}_{cache_key}.wav"
+        target_wav = settings.audio_dir / f"{shot_id}.wav"
 
-        if cached_file.exists() and cached_file.stat().st_size > 20_000:
-            shutil.copyfile(cached_file, target_file)
-            latency = (time.time() - start_time) * 1000
-            log_run("Stage 2: Narration", s_id, "am-ET-AmehaNeural-Natural",
-                    {"cached": True}, latency_ms=latency, status="CACHE_HIT", cached=True)
-            print(f"  CACHE_HIT  {s_id} ({duration}s)")
-            results.append(target_file)
+        t0 = time.time()
+        if cached_wav.exists() and cached_wav.stat().st_size > 10_000:
+            shutil.copyfile(cached_wav, target_wav)
+            log_run("Stage 2: Narration", shot_id, provider_tag, {"cached": True}, latency_ms=(time.time() - t0) * 1000, status="CACHE_HIT", cached=True)
+            outputs.append(target_wav)
             continue
 
-        generate_male_amharic_stem(amharic_text, cached_file, duration, ffmpeg_bin)
-        shutil.copyfile(cached_file, target_file)
-        latency = (time.time() - start_time) * 1000
-        log_run("Stage 2: Narration", s_id, "am-ET-AmehaNeural-Natural",
-                {"duration_sec": duration}, latency_ms=latency, status="GENERATED", cached=False)
-        print(f"  GENERATED  {s_id} ({duration}s)")
-        results.append(target_file)
+        raw_tmp = settings.audio_dir / f"{shot_id}.raw.tmp.wav"
+        mp3_tmp = settings.audio_dir / f"{shot_id}.raw.tmp.mp3"
+        try:
+            if settings.has_gemini:
+                synthesize_tts(settings, text, raw_tmp, shot_id)
+                _master_stem(ffmpeg_bin, raw_tmp, cached_wav, duration)
+            else:
+                _edge_tts_synthesize(text, mp3_tmp)
+                _master_stem(ffmpeg_bin, mp3_tmp, cached_wav, duration)
+                log_run("Stage 2: Narration", shot_id, "edge-tts/am-ET-AmehaNeural", {"duration_sec": duration}, latency_ms=(time.time() - t0) * 1000, status="GENERATED")
+        finally:
+            raw_tmp.unlink(missing_ok=True)
+            mp3_tmp.unlink(missing_ok=True)
 
-    print(f"✓ Stage 2 Complete: {len(results)} narration stems synthesized in {AUDIO_OUT_DIR}.")
-    return results
+        shutil.copyfile(cached_wav, target_wav)
+        outputs.append(target_wav)
+
+    print(f"Stage 2 complete: {len(outputs)} narration stems ready.")
+    return outputs
+
 
 if __name__ == "__main__":
     generate_narration()

@@ -1,39 +1,55 @@
+"""Stage 0: Validate storyboard.json against schema and timeline invariants."""
+
 import json
 import sys
 import time
-from pathlib import Path
-from jsonschema import validate, ValidationError
+from jsonschema import ValidationError, validate
 
-from pipeline.helpers import PROJECT_ROOT
+from pipeline.config import Settings, load_settings
 from pipeline.logger import log_run
 
-def validate_storyboard():
-    """Validate storyboard.json against schema/storyboard.schema.json."""
-    start_time = time.time()
-    schema_path = PROJECT_ROOT / "schema" / "storyboard.schema.json"
-    storyboard_path = PROJECT_ROOT / "storyboard.json"
 
-    if not schema_path.exists():
-        raise FileNotFoundError(f"Schema not found: {schema_path}")
-    if not storyboard_path.exists():
-        raise FileNotFoundError(f"Storyboard not found: {storyboard_path}")
+def validate_storyboard(settings: Settings | None = None) -> bool:
+    settings = settings or load_settings()
+    t0 = time.time()
 
-    with open(schema_path, "r", encoding="utf-8") as f:
-        schema = json.load(f)
-    with open(storyboard_path, "r", encoding="utf-8") as f:
-        storyboard = json.load(f)
+    if not settings.schema_path.exists():
+        raise FileNotFoundError(f"Schema not found: {settings.schema_path}")
+    if not settings.storyboard_path.exists():
+        raise FileNotFoundError(f"Storyboard not found: {settings.storyboard_path}")
+
+    schema = json.loads(settings.schema_path.read_text(encoding="utf-8"))
+    storyboard = json.loads(settings.storyboard_path.read_text(encoding="utf-8"))
 
     try:
         validate(instance=storyboard, schema=schema)
-        latency = (time.time() - start_time) * 1000
-        log_run("Stage 0: Validation", "all", "jsonschema-validator", {"schema_version": schema.get("$schema")}, latency_ms=latency, status="VALID")
-        print("✓ Storyboard contract validation: PASSED (Schema conforms strictly).")
-        return True
     except ValidationError as err:
-        latency = (time.time() - start_time) * 1000
-        log_run("Stage 0: Validation", "all", "jsonschema-validator", {}, latency_ms=latency, status="INVALID")
-        print(f"✗ Storyboard validation error: {err.message}")
+        latency_ms = (time.time() - t0) * 1000
+        log_run("Stage 0: Validation", "all", "jsonschema", {"error": err.message}, latency_ms=latency_ms, status="INVALID")
+        print(f"Storyboard validation failed: {err.message}")
         sys.exit(1)
+
+    shots = storyboard.get("shots", [])
+    total_dur = sum(s["duration_sec"] for s in shots)
+    if not (60.0 <= total_dur <= 90.0):
+        raise ValueError(f"Total shot duration {total_dur:.2f}s violates the 60-90s window.")
+
+    missing = [s["source_asset"] for s in shots if not (settings.project_root / s["source_asset"]).exists()]
+    if missing:
+        raise FileNotFoundError(f"Missing source assets: {missing}")
+
+    latency_ms = (time.time() - t0) * 1000
+    log_run(
+        "Stage 0: Validation",
+        "all",
+        "jsonschema",
+        {"shots": len(shots), "total_duration_sec": round(total_dur, 2)},
+        latency_ms=latency_ms,
+        status="VALID",
+    )
+    print(f"Stage 0 passed: {len(shots)} shots, {total_dur:.1f}s total.")
+    return True
+
 
 if __name__ == "__main__":
     validate_storyboard()

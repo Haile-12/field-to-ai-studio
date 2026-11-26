@@ -1,23 +1,24 @@
-.PHONY: film validate clean showcase install
+.PHONY: setup validate film showcase clean
 
-PYTHON ?= python
+VENV_PY := .venv/Scripts/python.exe
+ifeq ($(OS),Windows_NT)
+	PYTHON := $(VENV_PY)
+else
+	PYTHON := .venv/bin/python
+endif
 
-# Primary assignment target: runs the full studio pipeline end-to-end
-film:
-	$(PYTHON) -m pipeline.run
+setup:
+	python -m venv .venv
+	$(PYTHON) -m pip install -r requirements.txt
 
-# Validate storyboard contract against JSON Schema
 validate:
 	$(PYTHON) -m pipeline.validator
 
-# Launch local Hugging Face Gradio showcase web app
+film:
+	$(PYTHON) -m pipeline.run
+
 showcase:
 	$(PYTHON) app.py
 
-# Install project dependencies
-install:
-	pip install -r requirements.txt
-
-# Remove generated intermediate outputs while preserving raw source assets
 clean:
-	python -c "import shutil, pathlib; [shutil.rmtree(p, ignore_errors=True) for p in [pathlib.Path('outputs/audio'), pathlib.Path('outputs/keyframes'), pathlib.Path('outputs/video')]]"
+	$(PYTHON) -c "import shutil, pathlib; shutil.rmtree('outputs', ignore_errors=True); pathlib.Path('runs.jsonl').unlink(missing_ok=True)"

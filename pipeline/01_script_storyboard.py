@@ -1,38 +1,71 @@
+"""Stage 1: Script verification and Amharic translation check via Gemini 3.8 Flash / Flash-Lite."""
+
+import json
 import time
-from pathlib import Path
-from pipeline.helpers import PROJECT_ROOT, load_storyboard
+
+from pipeline.config import Settings, load_settings
+from pipeline.helpers import compute_hash, ensure_dirs, load_storyboard
 from pipeline.logger import log_run
+from pipeline.providers.gemini import generate_text
 
-def parse_and_verify_storyboard():
-    """Stage 1: Ingest storyboard, verify raw assets exist, and print shot map."""
-    start_time = time.time()
-    sb = load_storyboard()
-    shots = sb.get("shots", [])
-    
-    print(f"--- Stage 1: Script & Storyboard Manifest ({len(shots)} Shots) ---")
-    total_duration = 0
-    missing_assets = []
-    
-    for shot in shots:
-        s_id = shot["id"]
-        dur = shot["duration_sec"]
-        total_duration += dur
-        asset_rel = shot["source_asset"]
-        asset_path = PROJECT_ROOT / asset_rel
-        exists = asset_path.exists()
-        if not exists:
-            missing_assets.append((s_id, asset_rel))
-        print(f"  [{s_id}] {dur}s | {shot['chapter']} | Asset: {asset_rel} (Exists: {exists})")
-    
-    latency = (time.time() - start_time) * 1000
-    if missing_assets:
-        print(f"✗ Missing assets: {missing_assets}")
-        log_run("Stage 1: Script", "all", "python-manifest", {"missing": len(missing_assets)}, latency_ms=latency, status="MISSING_ASSETS")
-        return False
 
-    log_run("Stage 1: Script", "all", "python-manifest", {"total_duration_sec": total_duration, "shots_count": len(shots)}, latency_ms=latency, status="SUCCESS")
-    print(f"✓ Storyboard verified: Total duration = {total_duration}s. All assets present.")
+def run_script_stage(settings: Settings | None = None) -> bool:
+    settings = settings or load_settings()
+    ensure_dirs(settings.outputs_dir)
+    storyboard = load_storyboard(settings.storyboard_path)
+    shots = storyboard["shots"]
+
+    if not settings.has_gemini:
+        raise RuntimeError(
+            "GEMINI_API_KEY is missing in .env. Set GEMINI_API_KEY to run Stage 1 (Gemini script & Amharic translation)."
+        )
+
+    cache_key = compute_hash(
+        json.dumps(shots, ensure_ascii=False),
+        settings.gemini_text_model,
+        settings.gemini_translate_model,
+    )
+    review_path = settings.outputs_dir / f"script_review_{cache_key}.json"
+
+    t0 = time.time()
+    if review_path.exists():
+        latency_ms = (time.time() - t0) * 1000
+        log_run("Stage 1: Script", "all", settings.gemini_text_model, {"cached": True}, latency_ms=latency_ms, status="CACHE_HIT", cached=True)
+        print(f"Stage 1 cached: {review_path.name}")
+        return True
+
+    script_lines = [
+        f"{s['id']} ({s['duration_sec']}s) [{s['chapter']}]: {s['visual_description']}"
+        for s in shots
+    ]
+    script_review = generate_text(
+        settings,
+        "Check pacing and narrative flow for this 81.2s documentary storyboard. Return brief JSON.\n\n" + "\n".join(script_lines),
+        stage="Stage 1: Script",
+        shot_id="all",
+        model=settings.gemini_text_model,
+        fallback_model=settings.gemini_translate_model,
+    )
+
+    trans_lines = [
+        f"{s['id']}: AM='{s['narration']['amharic']}' | EN='{s['narration']['english_subtitle']}'"
+        for s in shots
+    ]
+    translation_review = generate_text(
+        settings,
+        "Verify each Amharic narration line matches its English subtitle accurately. Return brief JSON.\n\n" + "\n".join(trans_lines),
+        stage="Stage 1: Translation",
+        shot_id="all",
+        model=settings.gemini_translate_model,
+    )
+
+    review_path.write_text(
+        json.dumps({"script_review": script_review, "translation_review": translation_review}, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    print(f"Stage 1 complete: Gemini script & translation review saved to {review_path.name}")
     return True
 
+
 if __name__ == "__main__":
-    parse_and_verify_storyboard()
+    run_script_stage()

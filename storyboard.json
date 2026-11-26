@@ -26,8 +26,8 @@
       "camera_motion": "Slow drone-like push-in and downward tilt across terraced fields.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ከዚህ አፈር ነው የተወለድኩ። ቤተሰቦቼ በላባቸው ወዝ ሲያሳድጉኝ፣ ያ ሜዳና ያ እርሻ የመጀመሪያ ትምህርት ቤቴ ነበር።",
-        "english_subtitle": "I was born from this soil. As my family raised me with the sweat of their brow, that field was my very first school."
+        "amharic": "የኔ ሂዎት ከዚች ትንሽየዋ መንደር ይጀምራል። ከዚህ አፈር ነው የተወለድኩ። ቤተሰቦቼ በላባቸው ወዝ ሲያሳድጉኝ፣ ያ ሜዳና ያ እርሻ የመጀመሪያ ትምህርት ቤቴ ነበር።",
+        "english_subtitle": "My life begins in this small village. I was born from this soil. As my family raised me with the sweat of their brow, that field was my very first school."
       },
       "audio": {
         "music_cue": "cue_roots",
@@ -66,7 +66,7 @@
       "camera_motion": "Slow controlled zoom-in towards the laptop display.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ያ መስዋዕትነት ወደ ኮምፒውተር ሳይንስ ዓለም አደረሰኝ። ኮዲንግ ተማርኩ፤ ወደ ሰው ሠራሽ አስተውሎት (AI) ጥልቀትም ገባሁ።",
+        "amharic": "ያ መስዋዕትነት ወደ ኮምፒውተር ሳይንስ ዓለም አደረሰኝ። ኮዲንግ ተማርኩ፤ ወደ ሰው ሠራሽ አስተውሎት ጥልቀትም ገባሁ።",
         "english_subtitle": "That sacrifice propelled me into computer science. I learned to code and delved deep into artificial intelligence."
       },
       "audio": {
@@ -126,7 +126,7 @@
       "camera_motion": "Smooth zoom-in revealing the platform name and AI architecture overview.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "ያንን ውለታ ለመክፈል EthioCropAI ፈጠርኩ። የሰው ሠራሽ አስተውሎትን ከአግሮኖሚ ጋር በማስተሳሰር ለገበሬው አጋዥ እንዲሆን አደረግኩ።",
+        "amharic": "ያንን ውለታ ለመክፈል ኢትዮ ክሮፕ ኤ አይን ፈጠርኩ። የሰው ሠራሽ አስተውሎትን ከአግሮኖሚ ጋር በማስተሳሰር ለገበሬው አጋዥ እንዲሆን አደረግኩ።",
         "english_subtitle": "To honor that debt, I built EthioCropAI—bridging artificial intelligence with agronomy to empower our farmers."
       },
       "audio": {
@@ -166,7 +166,7 @@
       "camera_motion": "Slow horizontal pan revealing soil science metrics across the dashboard.",
       "animation_type": "ken_burns",
       "narration": {
-        "amharic": "የአፈሩን ጤናና የሳተላይት መረጃዎችን በማጣመር፤ የትናንት ባህላዊ ድካምን በዛሬው AI ቴክኖሎጂ አጠናከርኩት።",
+        "amharic": "የአፈሩን ጤናና የሳተላይት መረጃዎችን በማጣመር፤ የትናንት ባህላዊ ድካምን በዛሬው ዘመናዊ ቴክኖሎጂ አጠናከርኩት።",
         "english_subtitle": "By combining soil science with satellite data, I reinforce yesterday's traditional sweat with today's AI technology."
       },
       "audio": {
